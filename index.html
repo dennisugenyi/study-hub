@@ -92,6 +92,12 @@ svg .lb .ldd{fill:#6d675f}
 .fgz .zb{position:fixed;top:10px;right:64px;z-index:61;background:#10131a;color:#fff;border:none;border-radius:22px}
 .fgz .x{position:fixed;top:10px;right:10px;z-index:61;background:#10131a;color:#fff;border:none;border-radius:22px;min-width:44px}
 .fgz .zt{position:sticky;left:0;top:0;padding:14px 190px 6px 14px;font-weight:700;color:#1f1d1b;min-height:44px}
+.hidelb .lb text:not(.rv){opacity:0}
+.lbm{display:none;fill:#fff3c4;stroke:#a08a5a;stroke-width:1;stroke-dasharray:3 2;cursor:pointer}
+.hidelb .lbm:not(.rv){display:inline}
+.hidelb .lb text{cursor:pointer}
+.figbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 10px}
+.fgz .hb{position:fixed;bottom:14px;right:14px;z-index:61;background:#10131a;color:#fff;border:none;border-radius:22px;padding:10px 16px}
 </style>
 </head>
 <body>
@@ -2563,9 +2569,12 @@ FIG['p-circ']=[{t:'Starling forces across a capillary',c:'At the arterial end, h
 })();
 
 const FIGC={};
-function diag(){const L=FIG[cur.id]||[];$('pane').innerHTML=`<p class="small">Labelled diagrams drawn like practical-book pencil sketches. Tap a diagram to open it full screen.</p>`+L.map((g,i)=>{const k=cur.id+i;FIGC[k]=FIGC[k]||g.s();return `<figure class="fig"><h3>${g.t}</h3><div class="figw" data-fg="${i}" role="button" tabindex="0" aria-label="Open ${g.t.replace(/"/g,'')} full screen">${FIGC[k]}</div><figcaption>${g.c}</figcaption></figure>`}).join('')}
-function figZoom(i){const g=FIG[cur.id][i];const z=document.createElement('div');z.className='fgz';z.innerHTML=`<button class="x" aria-label="Close">✕</button><button class="zb">Fit to width</button><div class="zt">${g.t}</div>${FIGC[cur.id+i]}`;document.body.appendChild(z);z.querySelector('.x').onclick=()=>z.remove();const sv=z.querySelector('svg'),vb=sv.viewBox.baseVal,big=()=>Math.max(innerWidth,Math.min((innerHeight-70)*vb.width/vb.height,innerWidth*2.2));let fit=false;const set=()=>{sv.style.width=(fit?innerWidth:big())+'px';zb.textContent=fit?'Fill screen':'Fit to width'};const zb=z.querySelector('.zb');zb.onclick=()=>{fit=!fit;set()};set()}
-document.addEventListener('click',e=>{const w=e.target.closest('[data-fg]');if(w&&cur)figZoom(+w.dataset.fg)});
+let figHide=false;
+function figMask(root){root.querySelectorAll('svg').forEach(sv=>{if(sv.dataset.mk)return;sv.dataset.mk=1;sv.querySelectorAll('.lb text').forEach(t=>{let b;try{b=t.getBBox()}catch(e){return}if(!b.width)return;const r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',b.x-3);r.setAttribute('y',b.y-2);r.setAttribute('width',b.width+6);r.setAttribute('height',b.height+4);r.setAttribute('rx',3);r.setAttribute('class','lbm');t.parentNode.insertBefore(r,t);r._t=t;t._m=r})})}
+function figHideSet(el,on,btn){el.classList.toggle('hidelb',on);el.querySelectorAll('.rv').forEach(x=>x.classList.remove('rv'));if(on)figMask(el);if(btn)btn.textContent=on?'Show labels':'Hide labels'}
+function diag(){const L=FIG[cur.id]||[];$('pane').innerHTML=`<div class="figbar"><button class="btn" id="hlb">${figHide?'Show labels':'Hide labels'}</button><span class="small">Hide the labels to test yourself, then tap a box to reveal its answer. Tap a diagram to open it full screen.</span></div><div id="figs">`+L.map((g,i)=>{const k=cur.id+i;FIGC[k]=FIGC[k]||g.s();return `<figure class="fig"><h3>${g.t}</h3><div class="figw" data-fg="${i}" role="button" tabindex="0" aria-label="Open ${g.t.replace(/"/g,'')} full screen">${FIGC[k]}</div><figcaption>${g.c}</figcaption></figure>`}).join('')+'</div>';const F=$('figs'),B=$('hlb');figHideSet(F,figHide,B);B.onclick=()=>{figHide=!figHide;figHideSet(F,figHide,B)}}
+function figZoom(i){const g=FIG[cur.id][i];const z=document.createElement('div');z.className='fgz';z.innerHTML=`<button class="x" aria-label="Close">✕</button><button class="zb">Fit to width</button><div class="zt">${g.t}</div>${FIGC[cur.id+i]}`;document.body.appendChild(z);z.querySelector('.x').onclick=()=>z.remove();{const hb=document.createElement('button');hb.className='hb';z.appendChild(hb);let h=figHide;const st=()=>figHideSet(z,h,hb);hb.onclick=()=>{h=!h;st()};st()}const sv=z.querySelector('svg'),vb=sv.viewBox.baseVal,big=()=>Math.max(innerWidth,Math.min((innerHeight-70)*vb.width/vb.height,innerWidth*2.2));let fit=false;const set=()=>{sv.style.width=(fit?innerWidth:big())+'px';zb.textContent=fit?'Fill screen':'Fit to width'};const zb=z.querySelector('.zb');zb.onclick=()=>{fit=!fit;set()};set()}
+document.addEventListener('click',e=>{const hl=e.target.closest('.hidelb .lb text,.hidelb .lbm');if(hl){const t=hl._t||hl;if(!t.classList.contains('rv')){t.classList.add('rv');if(t._m)t._m.classList.add('rv');return}}const w=e.target.closest('[data-fg]');if(w&&cur)figZoom(+w.dataset.fg)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const z=document.querySelector('.fgz');if(z)z.remove()}});
 let cur=null,tab='notes';
 function open(id,t){cur=U.find(u=>u.id===id);tab=t||'notes';
