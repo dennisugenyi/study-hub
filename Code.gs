@@ -23,6 +23,16 @@ var SETTINGS_ROWS = [
 
 /* ---------- Sheet set-up and menu ---------- */
 
+function say(msg) { try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); } }
+
+/** Run from the editor to wipe the PIN, sign out all devices and clear saved progress (fresh start). */
+function clearAllData() {
+  ['PIN_HASH', 'PIN_SALT', 'TOKENS', 'FAILS', 'LOCK_UNTIL'].forEach(function (k) { props().deleteProperty(k); });
+  var sh = book().getSheetByName(TAB_PROGRESS);
+  if (sh && sh.getLastRow() >= 2) sh.deleteRow(2);
+  say('PIN, sign-ins and saved progress cleared.');
+}
+
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Study Hub')
     .addItem('Set up sheet', 'setupSheet')
@@ -59,17 +69,17 @@ function setupSheet() {
 function resetPin() {
   var pr = PropertiesService.getScriptProperties();
   ['PIN_HASH', 'PIN_SALT', 'TOKENS', 'FAILS', 'LOCK_UNTIL'].forEach(function (k) { pr.deleteProperty(k); });
-  SpreadsheetApp.getUi().alert('PIN cleared. The next time the app is opened online, it will ask for a new PIN.');
+  say('PIN cleared. The next time the app is opened online, it will ask for a new PIN.');
 }
 
 function signOutAll() {
   PropertiesService.getScriptProperties().deleteProperty('TOKENS');
-  SpreadsheetApp.getUi().alert('All devices have been signed out.');
+  say('All devices have been signed out.');
 }
 
 function showSpend() {
   var u = usageNow();
-  SpreadsheetApp.getUi().alert('This month: ' + u.monthCount + ' AI requests, about $' + u.monthCost.toFixed(2) +
+  say('This month: ' + u.monthCount + ' AI requests, about $' + u.monthCost.toFixed(2) +
     ' (limit $' + num(setting('Monthly AI spending limit (USD)'), 5) + '). Today: ' + u.dayCount + ' requests.');
 }
 
