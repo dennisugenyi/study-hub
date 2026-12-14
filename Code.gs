@@ -1,7 +1,7 @@
 /**
  * Medical Study Hub — backend (Google Apps Script)
  * Handles: PIN sign-in, progress sync between devices, a read-only parent view,
- * and the AI tools (mnemonic maker, short-answer marking, viva) through Anthropic's API.
+ * and the AI tools (mnemonic maker, short-answer marking, viva, fresh questions) through Anthropic's API.
  * All times use Lagos time.
  */
 
@@ -342,6 +342,15 @@ function aiRequest(req) {
       (last ? 'This was the final question, so next must be an empty string. ' : 'Then ask the next question in "next": if the answer was partial or wrong, ask a simpler follow-up on the same point; if good, go one step deeper or move to another important topic of the unit. Never repeat an earlier question. ') +
       'Reply with JSON only: {"verdict":"good|partial|wrong","feedback":"...","next":"..."}');
     maxTok = 1200;
+  } else if (kind === 'quiz') {
+    var qctx = clip(req.context, 4000), qunit = clip(req.unit, 80), focus = clip(req.focus, 300);
+    var avoid = (req.avoid || []).slice(0, 30).map(function (x) { return '- ' + clip(x, 160); }).join('\n');
+    prompt = 'You write exam practice questions for a 200-level (second-year preclinical) MBBS student in Nigeria. Subject: ' + subject + '. Unit: ' + qunit + '.\n' +
+      'Base every question on these course notes and keep to their depth:\n<<<\n' + qctx + '\n>>>\n' +
+      'Focus mostly on these topics this time: ' + focus + '.\nDo not repeat or closely reword any of these existing questions:\n' + avoid + '\n\n' +
+      'Write exactly 10 new questions: 7 multiple choice (4 options, exactly one correct, plausible distractors), 2 fill-in-the-gap (use ___ for each blank, 1 or 2 blanks) and 1 short answer with 3 to 5 marking points. Every fact must be correct. Give a one or two sentence explanation for each.\n' +
+      'Reply with a JSON array only, no other text, using exactly these shapes:\n{"t":"mcq","q":"...","o":["A","B","C","D"],"a":<index of the correct option 0-3>,"e":"..."}\n{"t":"gap","q":"text with ___","a":[["answer","accepted alternative"]],"e":"..."} (one inner list per blank, in order)\n{"t":"sa","q":"...","k":["marking point",...],"e":"..."}';
+    maxTok = 4000;
   } else fail('bad_input', 'Unknown AI tool.');
 
   var res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
@@ -362,10 +371,10 @@ function aiRequest(req) {
   var inT = (j.usage && j.usage.input_tokens) || 0, outT = (j.usage && j.usage.output_tokens) || 0;
   var cost = inT / 1e6 * num(setting('Price per million input tokens (USD)'), 2) + outT / 1e6 * num(setting('Price per million output tokens (USD)'), 10);
   var log = book().getSheetByName(TAB_LOG);
-  if (log) log.appendRow([new Date(), kind === 'mark' ? 'Marking' : kind === 'viva' ? 'Viva' : 'Mnemonic', subject, inT, outT, Math.round(cost * 100000) / 100000]);
+  if (log) log.appendRow([new Date(), kind === 'mark' ? 'Marking' : kind === 'viva' ? 'Viva' : kind === 'quiz' ? 'Fresh questions' : 'Mnemonic', subject, inT, outT, Math.round(cost * 100000) / 100000]);
 
   if (!text) fail('ai', 'No answer came back (' + (j.stop_reason || 'unknown') + '). Please try again.');
-  if (kind === 'mnemonic') return { ok: true, text: text };
+  if (kind === 'mnemonic' || kind === 'quiz') return { ok: true, text: text };
   if (kind === 'viva') {
     var vm = text.match(/\{[\s\S]*\}/), vj;
     try { vj = JSON.parse(vm[0]); } catch (e) { fail('ai', 'The examiner reply could not be read. Try again.'); }

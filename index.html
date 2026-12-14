@@ -2673,10 +2673,10 @@ const LBL={mcq:'Multiple choice',gap:'Fill in the gaps',sa:'Short answer'};
 let qq=[],qi=0,qs=0,st=null,qmode='all';
 const norm=s=>String(s).toLowerCase().replace(/[\s.\-–'’,()]/g,'').replace(/^the/,'');
 function prep(q){if(Array.isArray(q)){const o=q[1].map((t,i)=>({t,ok:i===q[2]})).sort(()=>Math.random()-.5);return{t:'mcq',q:q[0],o,e:q[3]}}return q}
-function quiz(){$('pane').innerHTML=`<p class="small">Choose the kind of questions, then start. Short answers can be marked for you, or by you against a marking guide.</p><div class="qmodes">${[['all','Mixed'],['mcq','Multiple choice'],['gap','Fill in the gaps'],['sa','Short answer']].map(([k,l])=>{const n=k==='all'?cur.quiz.length:cur.quiz.map(prep).filter(q=>q.t===k).length;return `<button data-qm="${k}" class="${k===qmode?'btn':''}">${l} (${n})</button>`}).join('')}</div><button class="btn" id="q-start" style="margin-top:14px">Start quiz</button>${S.quiz[cur.id]!=null?`<p class="small">Best score so far: ${S.quiz[cur.id]}%</p>`:''}`}
+function quiz(){qsrc=null;fresh=false;$('pane').innerHTML=`<p class="small">Choose the kind of questions, then start. Short answers can be marked for you, or by you against a marking guide.</p><div class="qmodes">${[['all','Mixed'],['mcq','Multiple choice'],['gap','Fill in the gaps'],['sa','Short answer']].map(([k,l])=>{const n=k==='all'?cur.quiz.length:cur.quiz.map(prep).filter(q=>q.t===k).length;return `<button data-qm="${k}" class="${k===qmode?'btn':''}">${l} (${n})</button>`}).join('')}</div><button class="btn" id="q-start" style="margin-top:14px">Start quiz</button>${S.quiz[cur.id]!=null?`<p class="small">Best score so far: ${S.quiz[cur.id]}%</p>`:''}<div class="mk"><h3>Fresh questions</h3><p class="small">The AI writes 10 new questions on this unit's notes each time (7 multiple choice, 2 fill-in-the-gap, 1 short answer). Needs internet. Check anything surprising against your notes.</p><button class="btn" id="fq-go" ${fqBusy?'disabled':''}>Make 10 fresh questions</button><p class="small" id="fq-msg" style="margin-top:8px">${aiOK()}</p></div>`}
 function qstart(){qq=(qsrc?qsrc():cur.quiz.map((q,i)=>Object.assign({},prep(q),{u:cur.id,ix:i})).filter(q=>qmode==='all'||q.t===qmode)).sort(()=>Math.random()-.5);if(qsrc&&!qq.length)return mistakes();qi=0;qs=0;st=null;qrender()}
 const fmt=n=>Math.round(n*10)/10;
-function qrender(){if(qi>=qq.length&&qsrc)return missDone();if(qi>=qq.length){const p=Math.round(qs/qq.length*100),best=Math.max(p,S.quiz[cur.id]||0);S.quiz[cur.id]=best;save();
+function qrender(){if(qi>=qq.length&&qsrc)return fresh?freshDone():missDone();if(qi>=qq.length){const p=Math.round(qs/qq.length*100),best=Math.max(p,S.quiz[cur.id]||0);S.quiz[cur.id]=best;save();
   $('pane').innerHTML=`<div class="note"><h3>You scored ${fmt(qs)} of ${qq.length} (${p}%)</h3><p>Best score in this unit: ${best}%.</p><div class="row2"><button class="btn" id="q-again">Try again</button><button id="q-menu">Change question type</button></div></div>`;return}
  const q=qq[qi],nx=`<button class="btn" id="q-next">${qi+1<qq.length?'Next question':'See score'}</button>`;
  let h=`<p class="small">Question ${qi+1} of ${qq.length} · ${qsrc&&q.un?q.un+' · ':''}${LBL[q.t]}${q.pq?' · past-paper style':''} · score ${fmt(qs)}</p>`;
@@ -3141,6 +3141,30 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.id==='pp-ref')return parentLoad();
  if(t.id==='pp-out'){const k=ptok;setPTok(null);if(k)srv('plogout',{ptoken:k}).catch(()=>{});return back()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pp-in'){e.preventDefault();parentLogin()}});
+
+/* ---- Fresh AI questions (unit quiz) ---- */
+let fresh=false,fqBusy=false;
+function quizPrompt(o){return 'You write exam practice questions for a 200-level (second-year preclinical) MBBS student in Nigeria. Subject: '+o.subject+'. Unit: '+o.unit+'.\nBase every question on these course notes and keep to their depth:\n<<<\n'+o.context+'\n>>>\n'+
+ 'Focus mostly on these topics this time: '+o.focus+'.\nDo not repeat or closely reword any of these existing questions:\n'+o.avoid.map(x=>'- '+x).join('\n')+'\n\n'+
+ 'Write exactly 10 new questions: 7 multiple choice (4 options, exactly one correct, plausible distractors), 2 fill-in-the-gap (use ___ for each blank, 1 or 2 blanks) and 1 short answer with 3 to 5 marking points. Every fact must be correct. Give a one or two sentence explanation for each.\n'+
+ 'Reply with a JSON array only, no other text, using exactly these shapes:\n{"t":"mcq","q":"...","o":["A","B","C","D"],"a":<index of the correct option 0-3>,"e":"..."}\n{"t":"gap","q":"text with ___","a":[["answer","accepted alternative"]],"e":"..."} (one inner list per blank, in order)\n{"t":"sa","q":"...","k":["marking point",...],"e":"..."}'}
+function quizParse(t){const m=String(t||'').match(/\[[\s\S]*\]/);if(!m)throw {message:'The new questions could not be read. Try again.'};let a;try{a=JSON.parse(m[0])}catch(e){throw {message:'The new questions could not be read. Try again.'}}
+ const out=[];(Array.isArray(a)?a:[]).forEach(x=>{if(!x||typeof x.q!=='string'||!x.q.trim())return;const e=String(x.e||'');
+  if(x.t==='mcq'&&Array.isArray(x.o)&&x.o.length>=3&&Number.isInteger(x.a)&&x.o[x.a]!=null)out.push({t:'mcq',q:esc(x.q),o:shuf(x.o.map((s,i)=>({t:esc(String(s)),ok:i===x.a}))),e:esc(e)});
+  else if(x.t==='gap'&&Array.isArray(x.a)&&x.a.length&&(x.q.match(/___/g)||[]).length===x.a.length&&x.a.every(v=>Array.isArray(v)&&v.length))out.push({t:'gap',q:esc(x.q),a:x.a.map(v=>v.map(String)),e:esc(e)});
+  else if(x.t==='sa'&&Array.isArray(x.k)&&x.k.length>=2)out.push({t:'sa',q:esc(x.q),k:x.k.slice(0,6).map(s=>esc(String(s))),e:esc(e)})});
+ if(out.length<3)throw {message:'Not enough usable questions came back. Try again.'};return out}
+async function freshGo(){const why=aiOK(),msg=$('fq-msg'),b=$('fq-go');if(why){msg.textContent=why;return}if(fqBusy)return;fqBusy=true;b.disabled=true;msg.textContent='Writing 10 new questions… this takes about 20 seconds.';const u=cur;
+ const focus=shuf(u.notes.map(n=>plain(n.h))).slice(0,3).join('; '),avoid=shuf(u.quiz.map(q=>plain(Array.isArray(q)?q[0]:q.q).slice(0,140))).slice(0,30);
+ try{const qs=await aiQuizCall({subject:SUBJ[sOf(u.id)].name,unit:u.name,context:unitCtx(u),focus,avoid});fqBusy=false;if(cur!==u||tab!=='quiz')return;
+  fresh=true;qsrc=()=>qs.map(q=>Object.assign({},q,q.t==='mcq'?{o:shuf(q.o.slice())}:{}));qstart()}
+ catch(e){fqBusy=false;if(cur!==u||tab!=='quiz'||!$('fq-msg'))return;$('fq-msg').textContent=(e&&e.message)||'Could not make new questions right now. Try again.';$('fq-go').disabled=false}}
+function freshDone(){const p=Math.round(qs/qq.length*100);
+ $('pane').innerHTML=`<div class="note"><h3>You scored ${fmt(qs)} of ${qq.length} (${p}%)</h3><p class="small">Fresh questions are for practice only: they do not change your best score or your mistakes list.</p><div class="row2"><button class="btn" id="fq-again">Make another fresh set</button><button id="q-again">Retry this set</button><button id="q-menu">Back to the quiz menu</button></div><p class="small" id="fq-msg"></p></div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='fq-go')return freshGo();
+ if(t.id==='fq-again'){t.id='fq-go';return freshGo()}});
+function aiQuizCall(o){return srv('ai',Object.assign({kind:'quiz'},o)).then(j=>quizParse(j.text))}
 
 setSubj(S.subj||'anat');home();
 
