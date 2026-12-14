@@ -259,7 +259,7 @@ function aiRequest(req) {
       'Style: ' + (STYLES[req.style] || STYLES.c) + '\n' +
       'The science must be correct and in the standard order. Reply in plain text, no markdown, in this form:\n' +
       'Mnemonic: <the phrase>\nStands for: <each letter or word and what it means, in order>\nTip: <one short sentence on how to use or remember it>';
-    maxTok = 400;
+    maxTok = 1500;
   } else if (kind === 'mark') {
     var pts = (req.points || []).slice(0, 8).map(function (p) { return clip(p, 300); });
     var ans = clip(req.answer, 4000).trim();
@@ -271,7 +271,20 @@ function aiRequest(req) {
       'Decide for each marking point whether the answer clearly covers it (accept correct wording that differs, and correct alternative examples). ' +
       'Do not give credit for wrong facts. Then write feedback of 2 to 4 short sentences addressed to the student: what was good, what was missing or wrong, and one tip. ' +
       'Reply with JSON only: {"covered":[true or false for each point, in order],"feedback":"..."}';
-    maxTok = 500;
+    maxTok = 1500;
+  } else if (kind === 'viva') {
+    var hist = (req.history || []).slice(0, 10).map(function (h) { return { q: clip(h && h.q, 600), a: clip(h && h.a, 1500) }; });
+    var total = Math.max(1, Math.min(10, parseInt(req.total, 10) || 5));
+    var ctx = clip(req.context, 4000), unit = clip(req.unit, 80);
+    var last = hist.length >= total;
+    prompt = 'You are a friendly but rigorous oral (viva) examiner in ' + subject + ' for a 200-level (second-year preclinical) MBBS student in Nigeria. Unit: ' + unit + '.\n' +
+      'Keep to the scope and depth of these course notes:\n<<<\n' + ctx + '\n>>>\n' +
+      (!hist.length ? 'Ask the first viva question: one clear, direct question an examiner would ask on this unit. Reply with JSON only: {"next":"<question>"}' :
+      'The viva so far:\n' + hist.map(function (x, i) { return 'Q' + (i + 1) + ': ' + x.q + '\nStudent: ' + x.a; }).join('\n') + '\n\n' +
+      'Judge ONLY the student\'s last answer. verdict is "good" (correct and reasonably complete), "partial" or "wrong". feedback is 2 to 3 short sentences to the student: what was right, what was missing or wrong, and the key correct points. ' +
+      (last ? 'This was the final question, so next must be an empty string. ' : 'Then ask the next question in "next": if the answer was partial or wrong, ask a simpler follow-up on the same point; if good, go one step deeper or move to another important topic of the unit. Never repeat an earlier question. ') +
+      'Reply with JSON only: {"verdict":"good|partial|wrong","feedback":"...","next":"..."}');
+    maxTok = 1200;
   } else fail('bad_input', 'Unknown AI tool.');
 
   var res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
@@ -292,9 +305,15 @@ function aiRequest(req) {
   var inT = (j.usage && j.usage.input_tokens) || 0, outT = (j.usage && j.usage.output_tokens) || 0;
   var cost = inT / 1e6 * num(setting('Price per million input tokens (USD)'), 2) + outT / 1e6 * num(setting('Price per million output tokens (USD)'), 10);
   var log = book().getSheetByName(TAB_LOG);
-  if (log) log.appendRow([new Date(), kind === 'mark' ? 'Marking' : 'Mnemonic', subject, inT, outT, Math.round(cost * 100000) / 100000]);
+  if (log) log.appendRow([new Date(), kind === 'mark' ? 'Marking' : kind === 'viva' ? 'Viva' : 'Mnemonic', subject, inT, outT, Math.round(cost * 100000) / 100000]);
 
+  if (!text) fail('ai', 'No answer came back (' + (j.stop_reason || 'unknown') + '). Please try again.');
   if (kind === 'mnemonic') return { ok: true, text: text };
+  if (kind === 'viva') {
+    var vm = text.match(/\{[\s\S]*\}/), vj;
+    try { vj = JSON.parse(vm[0]); } catch (e) { fail('ai', 'The examiner reply could not be read. Try again.'); }
+    return { ok: true, verdict: String(vj.verdict || ''), feedback: String(vj.feedback || ''), next: String(vj.next || '') };
+  }
   var m = text.match(/\{[\s\S]*\}/), parsed;
   try { parsed = JSON.parse(m[0]); } catch (e) { fail('ai', 'Could not read the marking. Try again.'); }
   return { ok: true, covered: (parsed.covered || []).map(function (x) { return !!x; }), feedback: String(parsed.feedback || '') };

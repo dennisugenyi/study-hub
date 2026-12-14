@@ -99,6 +99,51 @@ svg .lb .ldd{fill:#6d675f}
 .figbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 10px}
 .fgz .hb{position:fixed;bottom:14px;right:14px;z-index:61;background:#10131a;color:#fff;border:none;border-radius:22px;padding:10px 16px}
 </style>
+<style id="tools-css">
+.tools .wrap{padding-block:24px 0}
+.tools h2{font-size:24px;margin-bottom:12px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.tool{text-align:left;padding:14px 16px;border-radius:14px;background:var(--card);display:flex;flex-direction:column;gap:4px;min-height:84px}
+.tool b{font-size:17px}.tool span{font-size:13.5px;color:var(--mute)}
+#t-today{background:light-dark(#c1121f,#a3101b);border-color:light-dark(#c1121f,#a3101b);color:#fff}#t-today span{color:#ffffffd9}
+.srch{display:flex;gap:8px;margin-top:14px}
+.sinp{font:inherit;font-size:16px;flex:1;min-width:0;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.thm{margin-left:auto}
+.tday{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:10px}
+.tstat strong{display:block;font-size:38px;line-height:1;color:var(--red)}.tstat span{font-size:14px;color:var(--mute)}
+.mxclock{font-weight:700;font-size:16px;padding:4px 0;font-variant-numeric:tabular-nums}.mxclock.low{color:var(--red)}
+.opt.pick{border-color:var(--blue);background:var(--bluet);font-weight:600;box-shadow:inset 4px 0 0 var(--blue)}
+.qgrid{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 6px}
+.qgrid button{min-width:42px;min-height:40px;padding:4px 6px;font-size:14px}
+.qgrid .ans{background:var(--bluet);border-color:var(--blue)}.qgrid .on{outline:2px solid var(--red);outline-offset:1px}
+.rvw{border:1px solid var(--line);border-left-width:5px;border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.rvw.ok{border-left-color:var(--ok)}.rvw.bad{border-left-color:var(--red)}.rvw.pend{border-left-color:var(--blue)}
+.rvw .qn{font-size:17px}.rvw u{text-decoration:none;border-bottom:2px solid var(--blue);padding:0 3px}.corr{color:var(--ok);font-style:normal;font-weight:600}
+.saans{white-space:pre-wrap;background:var(--card);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.bk{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 12px;align-items:center;margin-top:8px}
+.bk button{text-align:left;min-height:40px;padding:6px 10px}.bk button small{display:block;font-size:12px;color:var(--mute)}
+.bk .lo{color:var(--red)}.bk .mid{color:#b7791f}.bk .hi{color:var(--ok)}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
+.vq{background:var(--card);border-radius:14px 14px 14px 4px;padding:12px 14px;margin:12px 0 8px}
+.va{background:var(--bluet);border-radius:14px 14px 4px 14px;padding:10px 14px;margin:0 0 8px 12%;white-space:pre-wrap}
+.vf{border-left:4px solid var(--blue);padding:6px 12px;margin:0 0 18px;font-size:15.5px}.vf.good{border-color:var(--ok)}.vf.wrong{border-color:var(--red)}.vf.partial{border-color:#d99a1e}
+.vthink{animation:pul 1.2s infinite alternate}@keyframes pul{to{opacity:.4}}
+.sres{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border-radius:12px}
+.sres small{display:block;color:var(--mute);font-size:12.5px;margin-bottom:2px}.sres b{display:block}.sres span{display:block;font-size:14.5px;color:var(--mute);margin-top:2px}
+.sres mark{background:#ffe58a;color:#10131a;border-radius:3px;padding:0 1px}
+.sres .ans{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.flashhl{animation:fhl 2.2s ease-out}@keyframes fhl{0%{box-shadow:0 0 0 4px var(--red)}100%{box-shadow:0 0 0 4px transparent}}
+.note.reading{border-color:var(--blue);box-shadow:0 0 0 3px var(--bluet)}
+.rdbar{margin-bottom:12px}
+.spot .lb>*:not(.tgt){display:none}
+.spot .tgt text:not(.spq){opacity:0}
+.spm{fill:#fff3c4;stroke:#c1121f;stroke-width:2.5}
+.lb text.spq{font-weight:700;fill:#c1121f;font-size:18px}
+.spot .tgt .ld{stroke:#c1121f;stroke-width:2}.spot .tgt .ldd{fill:#c1121f}
+.spot.shown .tgt text:not(.spq){opacity:1;fill:#1d7a46;font-weight:700}
+.spot.shown .spm,.spot.shown .spq{display:none}
+select.sinp{appearance:auto}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -119,7 +164,7 @@ button.subj.on{background:#fff;color:#8f0d17}
 <header class="top"><div class="wrap">
 <b>Study hub</b>
 <button class="subj on" data-s="anat" aria-pressed="true">Anatomy</button><button class="subj" data-s="phys" aria-pressed="false">Physiology</button><button class="subj" data-s="embr" aria-pressed="false">Embryology</button><button class="subj" data-s="hist" aria-pressed="false">Histology</button><button class="subj" data-s="bioc" aria-pressed="false">Biochemistry</button>
-</div></header>
+<button class="subj thm" id="thm">☾ Dark</button></div></header>
 
 <style>
 .hero{border-bottom:1px solid var(--line)}
@@ -163,6 +208,18 @@ button.subj.on{background:#fff;color:#8f0d17}
 .bar i{display:block;height:100%;background:var(--red)}
 .meta{display:flex;justify-content:space-between;font-size:13.5px;color:var(--mute);margin-top:6px}
 </style>
+<section class="tools" id="home-tools"><div class="wrap">
+<h2>Study tools</h2>
+<div class="tgrid">
+<button class="tool" id="t-today"><b>Today's revision</b><span id="t-today-s">Due cards from every subject</span></button>
+<button class="tool" id="t-miss"><b>Mistakes to redo</b><span id="t-miss-s">Wrong answers collect here</span></button>
+<button class="tool" id="t-mock"><b>Mock exam</b><span>Timed paper, results by topic</span></button>
+<button class="tool" id="t-spot"><b>Spotter practice</b><span>Name the structure against the clock</span></button>
+<button class="tool" id="t-viva"><b>Viva practice</b><span>An AI examiner questions you</span></button>
+</div>
+<form class="srch" id="hs-f" role="search"><input class="sinp" id="hs-in" type="search" placeholder="Search notes, cards and diagrams in all subjects" aria-label="Search all subjects"><button class="btn" type="submit">Search</button></form>
+</div></section>
+
 <section class="units" id="home-units"><div class="wrap">
 <h2>Units</h2>
 <div class="grid" id="unit-grid"></div>
@@ -1939,7 +1996,7 @@ function home(){let tm=0,td=0,qs=[],tp=0;
  const all=Math.round(tp/U.length);
  $('s-due').textContent=td;$('s-mast').textContent=tm;$('s-quiz').textContent=qs.length?Math.round(qs.reduce((a,b)=>a+b,0)/qs.length)+'%':'–';
  $('s-all').textContent=all+'%';$('ring').setAttribute('stroke-dasharray',(all*2.64)+' 264');
- $('go-due').disabled=!td;$('go-due').textContent=td?'Review '+td+' due cards':'All cards reviewed';}
+ $('go-due').disabled=false;$('go-due').textContent="Today's revision";toolsUI();}
 
 // ===== Pencil-sketch diagram toolkit =====
 const FG=(()=>{let seed=1,X0=0,X1=0;const sd=s=>{seed=s||1;X0=0;X1=0};const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
@@ -1969,7 +2026,7 @@ const T=(x,y,t,a='start',c)=>{const w=t.replace(/<[^>]+>/g,'').length*(c==='b'?8
 // leader-line label: (px,py) point on drawing → text at (tx,ty)
 const lb=(px,py,tx,ty,t,a)=>{a=a||(tx<px?'end':'start');const w=t.replace(/<[^>]+>/g,'').length*7.4,L=a==='start'?tx:a==='end'?tx-w:tx-w/2,R=L+w;let gx,gy=ty-5;
  if(px>R+2)gx=R+3;else if(px<L-2)gx=L-3;else{gx=Math.max(L,Math.min(R,px));gy=py<ty?ty-14:ty+5}
- return `<path d="M${f(px)} ${f(py)}L${f(gx)} ${f(gy)}" class="ld"/>`+ci(px,py,1.8,'ldd')+T(tx,ty,t,a)};
+ return `<g class="lbg"><path d="M${f(px)} ${f(py)}L${f(gx)} ${f(gy)}" class="ld"/>`+ci(px,py,1.8,'ldd')+T(tx,ty,t,a)+'</g>'};
 const svg=(w,h,draw,labels)=>{const a=Math.floor(Math.min(0,X0-8)),b=Math.ceil(Math.max(w,X1+8));return `<svg viewBox="${a} 0 ${b-a} ${h}" xmlns="http://www.w3.org/2000/svg" role="img"><rect x="${a}" width="${b-a}" height="${h}" class="paper"/><g class="sk" filter="url(#pencil)">${draw}</g><g class="lb">${labels||''}</g></svg>`};
 return {sd,r,f,smooth,pa,ln,pl,ci,el,rc,blob,wav,nu,dots,T,lb,svg}})();
 const FIG={};
@@ -2577,31 +2634,31 @@ function figZoom(i){const g=FIG[cur.id][i];const z=document.createElement('div')
 document.addEventListener('click',e=>{const hl=e.target.closest('.hidelb .lb text,.hidelb .lbm');if(hl){const t=hl._t||hl;if(!t.classList.contains('rv')){t.classList.add('rv');if(t._m)t._m.classList.add('rv');return}}const w=e.target.closest('[data-fg]');if(w&&cur)figZoom(+w.dataset.fg)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const z=document.querySelector('.fgz');if(z)z.remove()}});
 let cur=null,tab='notes';
-function open(id,t){cur=U.find(u=>u.id===id);tab=t||'notes';
- ['home-hero','home-units'].forEach(x=>$(x).style.display='none');$('view').style.display='block';
+function open(id,t){stopAll();mode=null;qsrc=null;if(!U.some(u=>u.id===id)){const k=sOf(id);S.subj=k;setSubj(k)}cur=U.find(u=>u.id===id);tab=t||'notes';
+ ['home-hero','home-tools','home-units'].forEach(x=>$(x).style.display='none');$('view').style.display='block';
  $('v-title').textContent=cur.name;
  const T=[['notes','Notes']];if(FIG[cur.id])T.push(['figs','Diagrams']);T.push(['clin','Clinical'],['cards','Flashcards'],['quiz','Quiz'],['mn','Mnemonics']);if(cur.vis)T.push(['vis','Visual']);
  $('tabs').innerHTML=T.map(([k,l])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
  render();scrollTo(0,0)}
-function back(){cur=null;$('view').style.display='none';['home-hero','home-units'].forEach(x=>$(x).style.display='');home();scrollTo(0,0)}
+function back(){stopAll();mode=null;qsrc=null;MX=null;SP=null;VV=null;cur=null;$('view').style.display='none';['home-hero','home-tools','home-units'].forEach(x=>$(x).style.display='');home();scrollTo(0,0)}
 function render(){[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  ({notes,figs:diag,clin,cards:flash,quiz,mn:mnem,vis})[tab]()}
 
 function table(t){return `<div class="scroll"><table class="stack"><thead><tr>${t[0].map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${t[1].map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<td><b>${c}</b></td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function notes(){const rd=S.read[cur.id]||{};
- $('pane').innerHTML=`<div class="jump scroll">${cur.notes.map((n,i)=>`<a href="#" data-j="${i}">${n.h}</a>`).join('')}</div>`+cur.notes.map((n,i)=>`<div class="note ${rd[i]?'done':''}" id="n${i}"><h3>${n.h}</h3>${n.b?`<ul>${n.b.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${n.tb?table(n.tb):''}<button class="done-b ${rd[i]?'on':''}" data-r="${i}">${rd[i]?'Done ✓':'Mark as studied'}</button></div>`).join('')}
+ $('pane').innerHTML=`<div class="row2 rdbar"><button id="rd-go">${RD?'■ Stop reading':'🔊 Read aloud'}</button><button id="rd-sp">Speed ${rdRate}×</button><span class="small" id="rd-msg">Listen to this unit's notes, section by section.</span></div><div class="jump scroll">${cur.notes.map((n,i)=>`<a href="#" data-j="${i}">${n.h}</a>`).join('')}</div>`+cur.notes.map((n,i)=>`<div class="note ${rd[i]?'done':''}" id="n${i}"><h3>${n.h}</h3>${n.b?`<ul>${n.b.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${n.tb?table(n.tb):''}<button class="done-b ${rd[i]?'on':''}" data-r="${i}">${rd[i]?'Done ✓':'Mark as studied'}</button></div>`).join('')}
 
 function clin(){$('pane').innerHTML=`<p class="small">How this unit's anatomy shows up on the wards and in exams.</p>`+cur.clin.map(c=>`<div class="note cl"><h3>${c[0]}</h3><dl><dt>What happens</dt><dd>${c[1]}</dd><dt>The anatomy</dt><dd>${c[2]}</dd><dt>Signs and tips</dt><dd>${c[3]}</dd></dl></div>`).join('')}
 
 let deck=[],di=0,flipped=false;
-function flash(dueOnly=true){const all=cur.cards.map((c,i)=>i);deck=dueOnly?all.filter(i=>isDue(cid(cur,i))):all;di=0;flipped=false;
+function flash(dueOnly=true){const all=cur.cards.map((c,i)=>({u:cur,i}));deck=dueOnly?all.filter(e=>isDue(cid(cur,e.i))):all;di=0;flipped=false;
  if(!deck.length){$('pane').innerHTML=`<div class="note"><h3>All caught up</h3><p>No cards are due in this unit. Cards come back on a schedule: tomorrow, then in 3, 7, 16 and 35 days as you get them right.</p><button class="btn" id="all-cards">Study all ${cur.cards.length} cards anyway</button></div>`;return}
  deck.sort(()=>Math.random()-.5);card()}
-function card(){if(di>=deck.length){$('pane').innerHTML=`<div class="note"><h3>Session finished</h3><p>${deck.length} cards reviewed. Mastered in this unit: ${uStats(cur).m} of ${cur.cards.length}.</p><button class="btn" id="all-cards">Study all cards again</button></div>`;return}
- const c=cur.cards[deck[di]];
- $('pane').innerHTML=`<p class="small">Card ${di+1} of ${deck.length} · tap the card to flip</p><button class="fc ${flipped?'back':''}" id="fc"><small>${flipped?'Answer':'Question'}</small>${flipped?c[1]:c[0]}</button>`+
+function card(){if(di>=deck.length&&mode==='today')return todayDone();if(di>=deck.length){$('pane').innerHTML=`<div class="note"><h3>Session finished</h3><p>${deck.length} cards reviewed. Mastered in this unit: ${uStats(cur).m} of ${cur.cards.length}.</p><button class="btn" id="all-cards">Study all cards again</button></div>`;return}
+ const c=deck[di].u.cards[deck[di].i];
+ $('pane').innerHTML=`<p class="small">Card ${di+1} of ${deck.length}${mode==='today'?' · '+deck[di].u.name:''} · tap the card to flip</p><button class="fc ${flipped?'back':''}" id="fc"><small>${flipped?'Answer':'Question'}</small>${flipped?c[1]:c[0]}</button>`+
  (flipped?`<div class="rate"><button data-g="0">Again</button><button data-g="1">Good</button><button data-g="2">Easy</button></div>`:`<p class="small" style="text-align:center">Think of your answer, then flip.</p>`)}
-function grade(g){const k=cid(cur,deck[di]),c=S.cards[k]||{box:0};
+function grade(g){const k=cid(deck[di].u,deck[di].i),c=S.cards[k]||{box:0};if(g)bump();
  c.box=g===0?0:Math.min(5,c.box+(g===2?2:1));c.due=Date.now()+(g===0?0:IV[c.box]*DAY-36e5);S.cards[k]=c;save();
  if(g===0)deck.push(deck[di]);di++;flipped=false;card()}
 
@@ -2610,12 +2667,12 @@ let qq=[],qi=0,qs=0,st=null,qmode='all';
 const norm=s=>String(s).toLowerCase().replace(/[\s.\-–'’,()]/g,'').replace(/^the/,'');
 function prep(q){if(Array.isArray(q)){const o=q[1].map((t,i)=>({t,ok:i===q[2]})).sort(()=>Math.random()-.5);return{t:'mcq',q:q[0],o,e:q[3]}}return q}
 function quiz(){$('pane').innerHTML=`<p class="small">Choose the kind of questions, then start. Short answers can be marked for you, or by you against a marking guide.</p><div class="qmodes">${[['all','Mixed'],['mcq','Multiple choice'],['gap','Fill in the gaps'],['sa','Short answer']].map(([k,l])=>{const n=k==='all'?cur.quiz.length:cur.quiz.map(prep).filter(q=>q.t===k).length;return `<button data-qm="${k}" class="${k===qmode?'btn':''}">${l} (${n})</button>`}).join('')}</div><button class="btn" id="q-start" style="margin-top:14px">Start quiz</button>${S.quiz[cur.id]!=null?`<p class="small">Best score so far: ${S.quiz[cur.id]}%</p>`:''}`}
-function qstart(){qq=cur.quiz.map(prep).filter(q=>qmode==='all'||q.t===qmode).sort(()=>Math.random()-.5);qi=0;qs=0;st=null;qrender()}
+function qstart(){qq=(qsrc?qsrc():cur.quiz.map((q,i)=>Object.assign({},prep(q),{u:cur.id,ix:i})).filter(q=>qmode==='all'||q.t===qmode)).sort(()=>Math.random()-.5);if(qsrc&&!qq.length)return mistakes();qi=0;qs=0;st=null;qrender()}
 const fmt=n=>Math.round(n*10)/10;
-function qrender(){if(qi>=qq.length){const p=Math.round(qs/qq.length*100),best=Math.max(p,S.quiz[cur.id]||0);S.quiz[cur.id]=best;save();
+function qrender(){if(qi>=qq.length&&qsrc)return missDone();if(qi>=qq.length){const p=Math.round(qs/qq.length*100),best=Math.max(p,S.quiz[cur.id]||0);S.quiz[cur.id]=best;save();
   $('pane').innerHTML=`<div class="note"><h3>You scored ${fmt(qs)} of ${qq.length} (${p}%)</h3><p>Best score in this unit: ${best}%.</p><div class="row2"><button class="btn" id="q-again">Try again</button><button id="q-menu">Change question type</button></div></div>`;return}
  const q=qq[qi],nx=`<button class="btn" id="q-next">${qi+1<qq.length?'Next question':'See score'}</button>`;
- let h=`<p class="small">Question ${qi+1} of ${qq.length} · ${LBL[q.t]}${q.pq?' · past-paper style':''} · score ${fmt(qs)}</p>`;
+ let h=`<p class="small">Question ${qi+1} of ${qq.length} · ${qsrc&&q.un?q.un+' · ':''}${LBL[q.t]}${q.pq?' · past-paper style':''} · score ${fmt(qs)}</p>`;
  if(q.t==='mcq'){h+=`<p class="qn">${q.q}</p>`+q.o.map((o,i)=>`<button class="opt ${st!=null?(o.ok?'right':(i===st?'wrong':'')):''}" data-o="${i}" ${st!=null?'disabled':''}>${o.t}</button>`).join('')+
   (st!=null?`<div class="expl"><b>${q.o[st].ok?'Correct.':'Not quite.'}</b> ${q.e}</div>`+nx:'')}
  else if(q.t==='gap'){let n=0;const body=q.q.replace(/___/g,()=>{const i=n++;return `<input class="gap ${st?(st.ok[i]?'g-ok':'g-bad'):''}" data-gi="${i}" ${st?'disabled':''} aria-label="Blank ${i+1}" autocomplete="off" autocapitalize="off">`});
@@ -2629,7 +2686,7 @@ function qrender(){if(qi>=qq.length){const p=Math.round(qs/qq.length*100),best=M
  if(q.t==='sa'&&st){$('sa-in').value=st.txt;if(st.ai&&$('sa-fb'))$('sa-fb').lastChild.textContent=st.fb}
  const f=document.querySelector('.gap:not([disabled]),#sa-in:not([disabled])');if(f&&matchMedia('(hover:hover)').matches)f.focus()}
 function gcheck(){const q=qq[qi],v=[...document.querySelectorAll('.gap')].map(e=>e.value.trim());
- const ok=v.map((x,i)=>q.a[i].some(a=>norm(a)===norm(x)));st={v,ok};qs+=ok.filter(x=>x).length/ok.length;qrender()}
+ const ok=v.map((x,i)=>q.a[i].some(a=>norm(a)===norm(x)));st={v,ok};qs+=ok.filter(x=>x).length/ok.length;rec(q,ok.filter(x=>x).length/ok.length);qrender()}
 
 let sample=null,mstyle='n';
 const TAG={c:'Classic',n:'Naija',a:'Anime & cartoons'};
@@ -2645,9 +2702,9 @@ function mnem(){const mine=S.mine.filter(m=>m.u===cur.id);
  (mine.length?`<h3 class="mh">My saved mnemonics</h3>`:'')+`<div id="mine"></div>`;
  const box=$('mine');mine.forEach(m=>{const d=document.createElement('div');d.className='mn';const b=document.createElement('b');b.textContent=m.topic;const p=document.createElement('div');p.style.whiteSpace='pre-wrap';p.textContent=m.text;const x=document.createElement('button');x.textContent='Remove';x.style.marginTop='8px';x.onclick=()=>{S.mine=S.mine.filter(z=>z!==m);save();mnem()};d.append(b,p,x);box.append(d)})}
 async function aiMark(){const q=qq[qi],b=$('sa-ai'),n=$('sa-ai-note');if(!sample||!st)return;b.disabled=true;n.textContent='Marking your answer…';
- try{const j=await srv('ai',{kind:'mark',subject:curS.name,question:q.q,points:q.k,answer:st.txt});
+ try{const j=await srv('ai',{kind:'mark',subject:q.sj||curS.name,question:q.q,points:q.k,answer:st.txt});
   const c=q.k.map((_,i)=>!!(j.covered||[])[i]);if(qq[qi]!==q||!st||st.m)return;
-  st.c=c;st.n=c.filter(x=>x).length;st.m=true;st.ai=true;st.fb=String(j.feedback||'');qs+=st.n/c.length;qrender()}
+  st.c=c;st.n=c.filter(x=>x).length;st.m=true;st.ai=true;st.fb=String(j.feedback||'');qs+=st.n/c.length;rec(q,st.n/c.length);qrender()}
  catch(e){b.disabled=false;n.textContent=(e&&e.message?e.message+' ':'')+'You can tick the points yourself below.'}}
 async function makeMn(){const topic=$('mk-in').value.trim();if(!topic||!sample)return;const out=$('mk-out'),go=$('mk-go');go.disabled=true;out.innerHTML='<p class="small">Making one…</p>';
  try{const r=await srv('ai',{kind:'mnemonic',subject:curS.name,unit:cur.name,topic,style:mstyle});const text=String(r.text||'').trim();out.innerHTML='';
@@ -2738,22 +2795,302 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-k],
  if(t.id==='fc'){flipped=!flipped;return card()}
  if(t.dataset.g!=null)return grade(+t.dataset.g);
  if(t.id==='all-cards')return flash(false);
- if(t.dataset.o!=null&&st==null){st=+t.dataset.o;if(qq[qi].o[st].ok)qs++;return qrender()}
+ if(t.dataset.o!=null&&st==null){st=+t.dataset.o;const ok=qq[qi].o[st].ok;if(ok)qs++;rec(qq[qi],ok?1:0);return qrender()}
  if(t.id==='q-next'){qi++;st=null;return qrender()}
  if(t.id==='q-again'||t.id==='q-start')return qstart();
  if(t.id==='q-menu')return quiz();
  if(t.dataset.qm){qmode=t.dataset.qm;return quiz()}
  if(t.id==='g-check')return gcheck();
  if(t.id==='sa-show'){const v=$('sa-in').value.trim();if(!v){$('sa-in').focus();return}st={txt:v,m:false};return qrender()}
- if(t.id==='sa-mark'){const c=qq[qi].k.map((_,i)=>!!document.querySelector('[data-kp="'+i+'"]:checked'));st.c=c;st.n=c.filter(x=>x).length;st.m=true;qs+=st.n/c.length;return qrender()}
+ if(t.id==='sa-mark'){const c=qq[qi].k.map((_,i)=>!!document.querySelector('[data-kp="'+i+'"]:checked'));st.c=c;st.n=c.filter(x=>x).length;st.m=true;qs+=st.n/c.length;rec(qq[qi],st.n/c.length);return qrender()}
  if(t.dataset.ms){const v=$('mk-in').value;mstyle=t.dataset.ms;mnem();$('mk-in').value=v;return}
  if(t.id==='mk-go')return makeMn();
  if(t.id==='sa-ai')return aiMark();
  if(t.id==='flow')return flowStep();
  if(t.dataset.k&&HI[t.dataset.k])return hshow(t.dataset.k);
- if(t.id==='go-due'){const u=U.find(u=>uStats(u).due);if(u)open(u.id,'cards')}});
+ if(t.id==='go-due')return today();});
 document.addEventListener('input',e=>{if(e.target.id==='po2'){odcPO=+e.target.value;odcDraw()}});
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='mk-in')makeMn();else if(e.target.classList.contains('gap')){e.preventDefault();const g=[...document.querySelectorAll('.gap')],i=g.indexOf(e.target);if(i<g.length-1)g[i+1].focus();else gcheck()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='mk-in')makeMn();else if(e.target.classList.contains('gap')&&mode!=='mock'){e.preventDefault();const g=[...document.querySelectorAll('.gap')],i=g.indexOf(e.target);if(i<g.length-1)g[i+1].focus();else gcheck()}});
+
+// ===== Study tools: today, mistakes, mock exam, spotter, viva, search, read aloud, theme =====
+const LAGOS=(o=0)=>new Date(Date.now()-o*DAY).toLocaleDateString('en-CA',{timeZone:'Africa/Lagos'});
+const ALLU=()=>Object.values(SUBJ).flatMap(s=>s.U);
+const sOf=id=>{for(const k in SUBJ)if(SUBJ[k].U.some(x=>x.id===id))return k;return 'anat'};
+const uById=id=>{for(const k in SUBJ){const u=SUBJ[k].U.find(x=>x.id===id);if(u)return u}return null};
+const plain=s=>String(s==null?'':s).replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+const SX=k=>S[k]||(S[k]=k==='mocks'?[]:{});
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+let mode=null,qsrc=null,tick=null;
+function stopAll(){clearInterval(tick);tick=null;rdStop()}
+function special(title,m){stopAll();cur=null;qsrc=null;mode=m;['home-hero','home-tools','home-units'].forEach(x=>$(x).style.display='none');$('view').style.display='block';$('v-title').textContent=title;$('tabs').innerHTML='';scrollTo(0,0)}
+function toolsUI(){const n=Object.keys(S.miss||{}).length,d=(S.dc||{})[LAGOS()]||0;
+ $('t-miss-s').textContent=n?plural(n,'question')+' to get right':'Wrong answers collect here';
+ $('t-today-s').textContent=d?d+' of '+(S.tgt||30)+' cards done today':'Due cards from every subject'}
+
+/* ---- Today's revision ---- */
+let tsub='all';
+function bump(){const d=LAGOS(),c=SX('dc');c[d]=(c[d]||0)+1;const ks=Object.keys(c).sort();while(ks.length>70)delete c[ks.shift()]}
+function streak(){const c=S.dc||{},t=S.tgt||30;let o=(c[LAGOS(0)]||0)>=t?0:1,n=0;while((c[LAGOS(o)]||0)>=t){n++;o++}return n}
+function todayPool(){const us=tsub==='all'?ALLU():SUBJ[tsub].U,rev=[],nw=[],now=Date.now();
+ const started=u=>Object.keys(S.read[u.id]||{}).length>0||S.quiz[u.id]!=null||u.cards.some((_,i)=>S.cards[cid(u,i)]);
+ us.forEach(u=>{const st=started(u);u.cards.forEach((c,i)=>{const r=S.cards[cid(u,i)];if(r){if(r.due<=now)rev.push({u,i,d:r.due})}else nw.push({u,i,s:st})})});
+ rev.sort((a,b)=>a.d-b.d);nw.sort((a,b)=>b.s-a.s);return {rev,nw}}
+function today(){special("Today's revision",'today');
+ const {rev,nw}=todayPool(),done=(S.dc||{})[LAGOS()]||0,t=S.tgt||30,left=Math.max(0,t-done),nNew=Math.min(nw.length,Math.max(0,left-rev.length)),sk=streak(),n=rev.length+nNew;
+ $('pane').innerHTML=`<div class="tday"><div class="tstat"><strong>${done}</strong><span>of ${t} cards today</span></div><div class="tstat"><strong>${sk}</strong><span>day streak</span></div><div class="tstat"><strong>${rev.length}</strong><span>reviews due</span></div></div>
+ <div class="bar" style="margin:4px 0 18px"><i style="width:${Math.min(100,done/t*100)}%"></i></div>
+ <div class="note">${n?`<h3>${plural(n,'card')} ready</h3><p>${plural(rev.length,'review')} due${nNew?` and ${plural(nNew,'new card')} to reach today's target`:''}. New cards come first from units you have already started.</p><button class="btn" id="td-go">Start revision</button>`:
+ `<h3>${done>=t?'Target reached for today':'Nothing due right now'}</h3><p>${done>=t?'Well done. ':''}You can learn a few new cards now, or come back tomorrow.</p>${nw.length?`<button class="btn" id="td-more">Learn ${Math.min(10,nw.length)} new cards</button>`:''}`}</div>
+ <p class="small" style="margin-top:18px">Subjects</p><div class="qmodes">${[['all','All subjects'],...Object.entries(SUBJ).map(([k,s])=>[k,s.name])].map(([k,l])=>`<button data-ts="${k}" class="${k===tsub?'btn':''}">${l}</button>`).join('')}</div>
+ <p class="small" style="margin-top:14px">Daily target</p><div class="qmodes">${[20,30,50,80].map(x=>`<button data-tg="${x}" class="${x===t?'btn':''}">${x} cards</button>`).join('')}</div>
+ <p class="small" style="margin-top:14px">A day counts toward your streak when you reach the target. Days run on Lagos time.</p>`}
+function todayStart(extra){const {rev,nw}=todayPool(),done=(S.dc||{})[LAGOS()]||0,left=Math.max(0,(S.tgt||30)-done);
+ const nNew=extra?Math.min(10,nw.length):Math.min(nw.length,Math.max(0,left-rev.length));
+ deck=shuf((extra?[]:rev.slice(0,200)).concat(nw.slice(0,nNew)).map(e=>({u:e.u,i:e.i})));di=0;flipped=false;if(!deck.length)return today();card()}
+function todayDone(){const done=(S.dc||{})[LAGOS()]||0,t=S.tgt||30;
+ $('pane').innerHTML=`<div class="note"><h3>Session finished</h3><p>${plural(deck.length,'card')} reviewed. Today: ${done} of ${t}${done>=t?' — target reached.':'.'}</p><div class="row2"><button class="btn" id="td-home">Back to today's revision</button><button id="back2">Home</button></div></div>`}
+
+/* ---- Mistakes ---- */
+function rec(q,f,noSave){if(!q||q.u==null||q.ix==null)return;const m=SX('miss'),k=q.u+'#'+q.ix,ok=q.t==='sa'?f>=.6:f>=1;
+ if(!ok)m[k]={c:0,t:Date.now()};else if(m[k]){m[k].c++;if(m[k].c>=2)delete m[k]}if(!noSave)save()}
+function missQs(sk){const out=[];for(const k in (S.miss||{})){const [u,ix]=k.split('#'),un=uById(u);if(!un||!un.quiz[+ix])continue;const s=sOf(u);if(sk!=='all'&&s!==sk)continue;
+ out.push(Object.assign({},prep(un.quiz[+ix]),{u,ix:+ix,un:un.name,sj:SUBJ[s].name}))}return out}
+function mistakes(){special('Mistakes to redo','miss');const all=missQs('all'),by={};all.forEach(q=>{const k=sOf(q.u);by[k]=(by[k]||0)+1});
+ $('pane').innerHTML=all.length?`<p>Every question you get wrong in a quiz or mock exam is saved here. Answer it correctly twice and it leaves the list.</p><div class="note"><h3>${plural(all.length,'question')} to redo</h3><div class="row2"><button class="btn" data-mx="all">Redo all${all.length>30?' (30 at a time)':''}</button>${Object.keys(SUBJ).filter(k=>by[k]).map(k=>`<button data-mx="${k}">${SUBJ[k].name} (${by[k]})</button>`).join('')}</div></div>`:
+ `<div class="note"><h3>Nothing to redo</h3><p>Questions you get wrong in unit quizzes and mock exams will appear here, so you can practise exactly what you missed. A short answer counts as wrong when it covers less than 60% of the marking points.</p></div>`}
+function missDone(){const p=Math.round(qs/qq.length*100),left=Object.keys(S.miss||{}).length;
+ $('pane').innerHTML=`<div class="note"><h3>You scored ${fmt(qs)} of ${qq.length} (${p}%)</h3><p>${left?plural(left,'question')+' still on your list.':'Your list is clear.'} A question leaves the list after two correct answers.</p><div class="row2">${left?'<button class="btn" id="q-again">Redo again</button>':''}<button id="mx-home">Back to mistakes</button></div></div>`}
+
+/* ---- Mock exam ---- */
+const MXT={mcq:60,gap:75,sa:300};
+let mxS=null,mxN=20,mxT='mix',MX=null;
+function mxPool(){const P=[];mxS.forEach(k=>SUBJ[k].U.forEach(u=>u.quiz.forEach((q,i)=>{const p=Object.assign({},prep(q),{u:u.id,ix:i,un:u.name,sj:SUBJ[k].name});if(mxT==='mix'||p.t!=='sa')P.push(p)})));return P}
+function mxPick(){const P=shuf(mxPool()),sa=P.filter(q=>q.t==='sa'),rest=P.filter(q=>q.t!=='sa');
+ const nSa=mxT==='mix'?Math.min(sa.length,Math.max(1,Math.round(mxN*.15))):0;
+ const pick=sa.slice(0,nSa).concat(rest.slice(0,mxN-nSa));const o={mcq:0,gap:1,sa:2};return pick.sort((a,b)=>o[a.t]-o[b.t])}
+const mxSecs=qs=>qs.reduce((a,q)=>a+MXT[q.t],0);
+function mockSetup(){special('Mock exam','mock');mxS=mxS||new Set([S.subj||'anat']);
+ const est=Math.round(mxSecs(mxPick())/60),h=(S.mocks||[]).slice(-6).reverse();
+ $('pane').innerHTML=`<p>Exam conditions: a timer runs and you see the answers only at the end. Then you get your score, a breakdown by topic, and every explanation.</p>
+ <p class="small">Subjects (choose one or more)</p><div class="qmodes">${Object.entries(SUBJ).map(([k,s])=>`<button data-xs="${k}" class="${mxS.has(k)?'btn':''}" aria-pressed="${mxS.has(k)}">${s.name}</button>`).join('')}</div>
+ <p class="small" style="margin-top:14px">Number of questions</p><div class="qmodes">${[20,40,60].map(n=>`<button data-xn="${n}" class="${n===mxN?'btn':''}">${n}</button>`).join('')}</div>
+ <p class="small" style="margin-top:14px">Question types</p><div class="qmodes"><button data-xt="mix" class="${mxT==='mix'?'btn':''}">Mixed, with short answers</button><button data-xt="obj" class="${mxT==='obj'?'btn':''}">Multiple choice and fill-in only</button></div>
+ <div class="note" style="margin-top:18px"><h3>Time allowed: about ${est} minutes</h3><p class="small">1 minute per multiple choice, 1¼ per fill-in, 5 per short answer.</p><button class="btn" id="mx-go" ${mxS.size?'':'disabled'}>Start the exam</button></div>
+ ${h.length?`<h3 class="mh">Recent mock exams</h3>${h.map(r=>`<div class="hrow"><span>${r.d} · ${r.sj}</span><b>${r.p}%</b><span class="small">${r.n} questions</span></div>`).join('')}`:''}`}
+function mxStart(){const qs=mxPick();if(!qs.length)return;MX={qs,a:qs.map(()=>null),i:0,end:Date.now()+mxSecs(qs)*1e3,done:false,sa:{},h:-1,saved:false};
+ tick=setInterval(mxTick,1000);mxQ()}
+function mxTick(){if(!MX||MX.done)return;const r=Math.max(0,MX.end-Date.now()),c=$('mxclock');
+ if(c){c.textContent='Time left '+Math.floor(r/6e4)+':'+String(Math.floor(r/1e3)%60).padStart(2,'0');c.classList.toggle('low',r<6e4)}
+ if(r<=0)mxFinish(true)}
+function mxQ(conf){const q=MX.qs[MX.i],a=MX.a[MX.i],n=MX.qs.length;
+ $('tabs').innerHTML=`<div class="mxclock" id="mxclock"></div>`;mxTick();
+ let h=`<p class="small">Question ${MX.i+1} of ${n} · ${LBL[q.t]} · ${q.sj}</p><p class="qn">${q.t==='gap'?'':q.q}</p>`;
+ if(q.t==='mcq')h+=q.o.map((o,i)=>`<button class="opt ${a===i?'pick':''}" data-xo="${i}">${o.t}</button>`).join('');
+ else if(q.t==='gap'){let k=0;h=h.replace('<p class="qn"></p>','')+`<p class="qn">${q.q.replace(/___/g,()=>{const i=k++;return `<input class="gap" data-xg="${i}" aria-label="Blank ${i+1}" autocomplete="off" autocapitalize="off">`})}</p>`}
+ else h+=`<textarea id="mx-sa" rows="7" placeholder="Write your answer as you would in the exam"></textarea>`;
+ h+=`<div class="row2" style="margin-top:8px"><button id="mx-prev" ${MX.i?'':'disabled'}>Previous</button>${MX.i<n-1?'<button class="btn" id="mx-next">Next</button>':''}<button id="mx-fin" class="${MX.i===n-1?'btn':''}">Finish exam</button></div>`;
+ if(conf){const un=MX.a.filter(x=>x==null||(Array.isArray(x)&&!x.some(v=>v))||x==='').length;h+=`<div class="note" style="margin-top:12px"><h3>Finish and see your results?</h3><p>${un?plural(un,'question')+' not answered yet.':'All questions answered.'}</p><div class="row2"><button class="btn" id="mx-fin2">Finish now</button><button id="mx-keep">Keep going</button></div></div>`}
+ h+=`<div class="qgrid" aria-label="Jump to question">${MX.qs.map((_,i)=>{const x=MX.a[i],d=x!=null&&x!==''&&!(Array.isArray(x)&&!x.some(v=>v));return `<button data-xj="${i}" class="${d?'ans':''} ${i===MX.i?'on':''}">${i+1}</button>`}).join('')}</div>`;
+ $('pane').innerHTML=h;
+ if(q.t==='gap'&&a)document.querySelectorAll('[data-xg]').forEach((e,i)=>e.value=a[i]||'');
+ if(q.t==='sa'&&a)$('mx-sa').value=a;
+ if(conf)$('mx-fin2').scrollIntoView({block:'center'})}
+function mxGo(i){MX.i=i;mxQ();scrollTo(0,0)}
+function mxMark(q,a){if(q.t==='mcq')return a!=null&&q.o[a]&&q.o[a].ok?1:0;
+ if(q.t==='gap'){const v=a||[];return q.a.filter((alts,i)=>alts.some(x=>norm(x)===norm(v[i]||''))&&(v[i]||'').trim()).length/q.a.length}
+ const m=MX.sa[MX.qs.indexOf(q)];return m?m.filter(x=>x).length/q.k.length:0}
+function mxFinish(timeUp){if(!MX||MX.done)return;MX.done=true;MX.timeUp=timeUp;clearInterval(tick);tick=null;
+ MX.qs.forEach((q,i)=>{if(q.t==='sa')MX.sa[i]=q.k.map(()=>false);else rec(q,mxMark(q,MX.a[i]),true)});
+ const sj=[...mxS].map(k=>SUBJ[k].name).join(', ');SX('mocks').push({d:LAGOS(),sj,n:MX.qs.length,p:mxPct()});while(S.mocks.length>30)S.mocks.shift();MX.h=S.mocks.length-1;save();
+ $('tabs').innerHTML='';mxReview();scrollTo(0,0)}
+function mxPct(){return Math.round(MX.qs.reduce((s,q,i)=>s+mxMark(q,MX.a[i]),0)/MX.qs.length*100)}
+function mxSum(){const tot=MX.qs.reduce((s,q,i)=>s+mxMark(q,MX.a[i]),0),p=Math.round(tot/MX.qs.length*100),nSa=MX.qs.filter(q=>q.t==='sa').length,by={};
+ MX.qs.forEach((q,i)=>{const b=by[q.u]=by[q.u]||{n:0,s:0,name:q.un,sj:q.sj};b.n++;b.s+=mxMark(q,MX.a[i])});
+ const rows=Object.entries(by).map(([u,b])=>[u,b,Math.round(b.s/b.n*100)]).sort((a,b)=>a[2]-b[2]);
+ if(MX.h>=0&&S.mocks[MX.h])S.mocks[MX.h].p=p;
+ return `<h3>${MX.timeUp?'Time is up. ':''}Score: ${fmt(tot)} of ${MX.qs.length} (${p}%)</h3>${nSa&&!MX.saved?`<p class="small">Mark your ${plural(nSa,'short answer')} below against the marking guide (or let the AI mark them), then press Save marks to complete your score.</p>`:''}
+ <p class="small" style="margin-top:12px">By topic, weakest first. Tap a topic to study it.</p><div class="bk">${rows.map(([u,b,pp])=>`<button data-u="${u}">${b.name}<small>${b.sj}</small></button><span>${fmt(b.s)}/${b.n}</span><b class="${pp<50?'lo':pp<70?'mid':'hi'}">${pp}%</b>`).join('')}</div>`}
+function mxReview(){const items=MX.qs.map((q,i)=>{const a=MX.a[i];let body='',cl;
+  if(q.t==='mcq'){const ok=mxMark(q,a)===1;cl=ok?'ok':'bad';body=`<p class="qn">${q.q}</p><p><b>Your answer:</b> ${a!=null?q.o[a].t:'not answered'}</p>${ok?'':`<p><b>Correct answer:</b> ${q.o.find(o=>o.ok).t}</p>`}<div class="expl">${q.e}</div>`}
+  else if(q.t==='gap'){const f=mxMark(q,a);cl=f===1?'ok':'bad';let k=0;body=`<p class="qn">${q.q.replace(/___/g,()=>{const v=(a||[])[k],c=q.a[k++][0];return `<u>${v?esc(v):'—'}</u>${v&&norm(v)!==norm(c)&&!q.a[k-1].some(x=>norm(x)===norm(v))?` <i class="corr">(${c})</i>`:''}`})}</p><p><b>Answers:</b> ${q.a.map(x=>x[0]).join(', ')}</p><div class="expl">${q.e}</div>`}
+  else{cl=MX.saved?(mxMark(q,a)>=.6?'ok':'bad'):'pend';body=`<p class="qn">${q.q}</p><div class="saans">${a?esc(a):'<i>Not answered</i>'}</div><p class="small">${MX.saved?'Marked.':'Tick each point your answer covered.'}</p>${q.k.map((k,j)=>`<label class="kp"><input type="checkbox" data-xk="${i}:${j}" ${MX.sa[i][j]?'checked':''} ${MX.saved?'disabled':''}><span>${k}</span></label>`).join('')}${!MX.saved&&a?`<div class="row2"><button data-xai="${i}">Mark it for me</button><span class="small" id="xai-${i}"></span></div>`:''}<div class="mn" id="xfb-${i}" ${MX.fb&&MX.fb[i]?'':'hidden'}><b>Feedback</b><div>${MX.fb&&MX.fb[i]?esc(MX.fb[i]):''}</div></div>${q.e?`<div class="expl">${q.e}</div>`:''}`}
+  return `<div class="rvw ${cl}"><p class="small">Question ${i+1} · ${LBL[q.t]} · ${q.un}</p>${body}</div>`}).join('');
+ const nSa=MX.qs.some(q=>q.t==='sa');
+ $('pane').innerHTML=`<div class="note" id="mx-sum">${mxSum()}</div>${items}${nSa&&!MX.saved?'<button class="btn" id="mx-save">Save marks</button>':''}<div class="row2" style="margin-top:16px"><button class="btn" id="mx-again">New mock exam</button><button id="back2">Home</button></div>`}
+async function mxAI(i){const q=MX.qs[i],b=document.querySelector(`[data-xai="${i}"]`),n=$('xai-'+i),why=aiOK();if(why){n.textContent=why;return}
+ b.disabled=true;n.textContent='Marking…';
+ try{const j=await aiMarkCall(q.sj,q,MX.a[i]);if(MX.saved)return;MX.sa[i]=q.k.map((_,k)=>!!(j.covered||[])[k]);MX.fb=MX.fb||{};MX.fb[i]=String(j.feedback||'');
+  q.k.forEach((_,k)=>{const c=document.querySelector(`[data-xk="${i}:${k}"]`);if(c)c.checked=MX.sa[i][k]});const f=$('xfb-'+i);f.hidden=false;f.lastChild.textContent=MX.fb[i];n.textContent='Marked for you. You can still change the ticks.';$('mx-sum').innerHTML=mxSum()}
+ catch(e){n.textContent=(e&&e.message)||'Could not mark it right now. Tick the points yourself.';b.disabled=false}}
+
+/* ---- Spotter ---- */
+let spS='hist',spN=10,spTm=60,SP=null;
+const spSubj=()=>Object.keys(SUBJ).filter(k=>SUBJ[k].U.some(u=>FIG[u.id]));
+const spOk=t=>t.length>=3&&t.length<=40&&!/[→=:;\/,+&]|^\d|\.\.\./.test(t)&&t.split(' ').length<=5;
+function spPool(){const P=[];(spS==='all'?spSubj():[spS]).forEach(k=>SUBJ[k].U.forEach(u=>(FIG[u.id]||[]).forEach((g,fi)=>{const key=u.id+fi;FIGC[key]=FIGC[key]||g.s();
+ [...FIGC[key].matchAll(/<g class="lbg">[\s\S]*?<text[^>]*>([\s\S]*?)<\/text><\/g>/g)].forEach((m,li)=>{const t=plain(m[1]);if(spOk(t))P.push({u,fi,li,t,sj:SUBJ[k].name})})})));return P}
+function spotSetup(){special('Spotter practice','spot');if(!spSubj().includes(spS))spS=spSubj()[0];
+ $('pane').innerHTML=`<p>Like the practical exam: a diagram with one structure marked. Name it before the time runs out.</p>
+ <p class="small">Subject</p><div class="qmodes">${spSubj().map(k=>`<button data-sps="${k}" class="${k===spS?'btn':''}">${SUBJ[k].name}</button>`).join('')}<button data-sps="all" class="${spS==='all'?'btn':''}">All</button></div>
+ <p class="small" style="margin-top:14px">Stations</p><div class="qmodes">${[10,20,30].map(n=>`<button data-spn="${n}" class="${n===spN?'btn':''}">${n}</button>`).join('')}</div>
+ <p class="small" style="margin-top:14px">Time per station</p><div class="qmodes">${[20,30,40,60].map(n=>`<button data-spt="${n}" class="${n===spTm?'btn':''}">${n} seconds</button>`).join('')}</div>
+ <button class="btn" id="sp-go" style="margin-top:18px">Start</button><p class="small" style="margin-top:14px">Spelling does not need to be perfect. If you think your answer was right but it was not accepted, you can count it yourself.</p>`}
+function spStart(){const P=shuf(spPool()),used=new Set(),pick=[];
+ for(const p of P){if(pick.length>=spN)break;const k=p.u.id+p.fi;if(!used.has(k)){used.add(k);pick.push(p)}}
+ for(const p of P){if(pick.length>=spN)break;if(!pick.includes(p))pick.push(p)}
+ if(!pick.length)return;SP={st:pick,i:0,res:[]};spShow()}
+function spShow(){clearInterval(tick);const s=SP.st[SP.i];SP.end=Date.now()+spTm*1e3;SP.ans=null;
+ $('tabs').innerHTML=`<div class="mxclock" id="mxclock"></div>`;
+ $('pane').innerHTML=`<p class="small">Station ${SP.i+1} of ${SP.st.length} · ${s.sj}</p><p class="qn">Name the structure marked ?</p><div class="figw spot" id="spf">${FIGC[s.u.id+s.fi]}</div>
+ <div id="sp-act"><div class="srch"><input class="sinp" id="sp-in" placeholder="Your answer" autocomplete="off" autocapitalize="off" aria-label="Your answer"><button class="btn" id="sp-chk">Check</button></div><button id="sp-skip" style="margin-top:8px">I don't know</button></div>`;
+ const sv=$('spf').querySelector('svg'),g=sv.querySelectorAll('.lb .lbg')[s.li];if(g){g.classList.add('tgt');const t=g.querySelector('text');const b=t.getBBox(),NS='http://www.w3.org/2000/svg',r=document.createElementNS(NS,'rect');
+  [['x',b.x-4],['y',b.y-3],['width',Math.max(b.width,30)+8],['height',b.height+6],['rx',4],['class','spm']].forEach(([k,v])=>r.setAttribute(k,v));g.insertBefore(r,t);
+  const q=document.createElementNS(NS,'text');q.setAttribute('x',b.x+Math.max(b.width,30)/2);q.setAttribute('y',b.y+b.height-2);q.setAttribute('text-anchor','middle');q.setAttribute('class','spq');q.textContent='?';g.appendChild(q)}
+ tick=setInterval(spTick,500);spTick();if(matchMedia('(hover:hover)').matches)$('sp-in').focus()}
+function spTick(){const r=Math.max(0,SP.end-Date.now()),c=$('mxclock');if(c){c.textContent=Math.ceil(r/1e3)+' s';c.classList.toggle('low',r<Math.min(15e3,spTm*250))}if(r<=0&&SP.ans==null)spCheck(true)}
+const nrm=s=>plain(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+function lev(a,b){const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+function spMatch(ans,lab){const a=nrm(ans);if(!a)return false;const b=nrm(lab),b2=nrm(lab.replace(/\([^)]*\)/g,''));
+ if(a===b||a===b2||a.replace(/s$/,'')===b2.replace(/s$/,''))return true;const L=Math.max(a.length,b2.length);return L>=4&&lev(a,b2)<=Math.max(1,Math.floor(L/7))}
+function spCheck(timeout){clearInterval(tick);const s=SP.st[SP.i],v=$('sp-in')?$('sp-in').value.trim():'',ok=spMatch(v,s.t);SP.ans=v;SP.res[SP.i]={ok,v};
+ $('spf').classList.add('shown');const last=SP.i===SP.st.length-1;
+ $('sp-act').innerHTML=`<div class="expl"><b>${ok?'Correct.':timeout&&!v?'Time is up.':'Not quite.'}</b> The answer is <b>${esc(s.t)}</b>${v&&!ok?` (you wrote “${esc(v)}”)`:''}. From ${s.u.name}.</div><div class="row2">${!ok&&v?'<button id="sp-ok">Count it as right</button>':''}<button class="btn" id="sp-next">${last?'See score':'Next station'}</button></div>`}
+function spEnd(){clearInterval(tick);$('tabs').innerHTML='';const n=SP.res.filter(r=>r&&r.ok).length,miss=SP.st.map((s,i)=>[s,SP.res[i]]).filter(x=>!x[1]||!x[1].ok);
+ $('pane').innerHTML=`<div class="note"><h3>You named ${n} of ${SP.st.length} (${Math.round(n/SP.st.length*100)}%)</h3>${miss.length?'<p>Review these structures in their diagrams:</p>'+miss.map(([s])=>`<button class="sres" data-uf="${s.u.id}"><b>${esc(s.t)}</b><small>${s.u.name} · ${s.sj}</small></button>`).join(''):'<p>Every station correct.</p>'}
+ <div class="row2" style="margin-top:12px"><button class="btn" id="sp-go">Another round</button><button id="sp-set">Change settings</button></div></div>`}
+
+/* ---- Viva practice ---- */
+let vvS=null,vvU='any',VV=null;
+function vivaPrompt(o){const h=o.history||[],last=h.length>=(o.total||5);
+ return 'You are a friendly but rigorous oral (viva) examiner in '+o.subject+' for a 200-level (second-year preclinical) MBBS student in Nigeria. Unit: '+o.unit+'.\nKeep to the scope and depth of these course notes:\n<<<\n'+o.context+'\n>>>\n'+
+ (!h.length?'Ask the first viva question: one clear, direct question an examiner would ask on this unit. Reply with JSON only: {"next":"<question>"}':
+ 'The viva so far:\n'+h.map((x,i)=>'Q'+(i+1)+': '+x.q+'\nStudent: '+x.a).join('\n')+'\n\nJudge ONLY the student\'s last answer. verdict is "good" (correct and reasonably complete), "partial" or "wrong". feedback is 2 to 3 short sentences to the student: what was right, what was missing or wrong, and the key correct points. '+
+ (last?'This was the final question, so next must be an empty string. ':'Then ask the next question in "next": if the answer was partial or wrong, ask a simpler follow-up on the same point; if good, go one step deeper or move to another important topic of the unit. Never repeat an earlier question. ')+
+ 'Reply with JSON only: {"verdict":"good|partial|wrong","feedback":"...","next":"..."}')}
+function parseViva(t){const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)throw {message:'The examiner reply could not be read. Try again.'};const j=JSON.parse(m[0]);return {verdict:String(j.verdict||''),feedback:String(j.feedback||''),next:String(j.next||'')}}
+function unitCtx(u){return u.notes.map(n=>n.h+': '+(n.b||[]).map(plain).join(' ')+(n.tb?' '+n.tb[1].map(r=>r.map(plain).join(', ')).join('; '):'')).join('\n').slice(0,3500)}
+function vivaSetup(){special('Viva practice','viva');vvS=vvS||S.subj||'anat';const s=SUBJ[vvS],why=aiOK();if(vvU!=='any'&&!s.U.some(u=>u.id===vvU))vvU='any';
+ $('pane').innerHTML=`<p>An AI examiner asks you 5 questions on a unit, one at a time, like an oral exam. Type your answer (you can use your phone keyboard's microphone to speak it). After each answer you get feedback, then a follow-up question.</p>
+ <p class="small">Subject</p><div class="qmodes">${Object.entries(SUBJ).map(([k,x])=>`<button data-vs="${k}" class="${k===vvS?'btn':''}">${x.name}</button>`).join('')}</div>
+ <p class="small" style="margin-top:14px"><label for="vv-u">Unit</label></p><select id="vv-u" class="sinp"><option value="any">Any unit (picked at random)</option>${s.U.map(u=>`<option value="${u.id}" ${u.id===vvU?'selected':''}>${u.name}</option>`).join('')}</select>
+ <button class="btn" id="vv-go" style="margin-top:16px;display:block" ${why?'disabled':''}>Start the viva</button>${why?`<p class="small" style="margin-top:8px">${why}</p>`:''}
+ <p class="small" style="margin-top:14px">Uses the AI, so it needs internet. Check anything surprising against your notes.</p>`}
+function vivaStart(){const s=SUBJ[vvS],u=vvU==='any'?s.U[Math.floor(Math.random()*s.U.length)]:s.U.find(x=>x.id===vvU);VV={s,u,h:[],n:5,q:null,busy:false,err:''};vivaRender();vivaCall()}
+async function vivaCall(){VV.busy=true;VV.err='';vivaRender();const v=VV;
+ try{const j=await aiVivaCall({subject:v.s.name,unit:v.u.name,context:unitCtx(v.u),history:v.h.map(x=>({q:x.q,a:x.a})),total:v.n});if(VV!==v)return;
+  if(v.h.length){const l=v.h[v.h.length-1];l.v=(j.verdict||'').toLowerCase();l.fb=j.feedback||''}
+  v.q=v.h.length<v.n?(j.next||'').trim()||null:null;if(v.h.length<v.n&&!v.q)throw {message:'No question came back. Try again.'}}
+ catch(e){if(VV!==v)return;v.err=(e&&e.message)||(e&&e.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'Could not reach the examiner. Try again.')}
+ v.busy=false;vivaRender()}
+function vivaAnswer(t){if(!VV||VV.busy||!VV.q)return;const a=(t==null?$('vv-in').value:t).trim();if(!a){$('vv-in').focus();return}VV.h.push({q:VV.q,a});VV.q=null;vivaCall()}
+function vivaRender(){if(!VV)return;const v=VV,VL={good:'Good answer',partial:'Partly right',wrong:'Needs work'};
+ let h=`<p class="small">${v.s.name} · ${v.u.name} · question ${Math.min(v.h.length+1,v.n)} of ${v.n}</p>`+v.h.map((x,i)=>`<div class="vq"><b>Examiner:</b> ${esc(x.q)}</div><div class="va">${esc(x.a)}</div>${x.fb?`<div class="vf ${x.v}"><b>${VL[x.v]||'Feedback'}.</b> ${esc(x.fb)}</div>`:''}`).join('');
+ if(v.busy)h+=`<p class="small vthink">The examiner is thinking…</p>`;
+ else if(v.err)h+=`<div class="expl">${esc(v.err)}</div><button class="btn" id="vv-retry">Try again</button>`;
+ else if(v.q)h+=`<div class="vq"><b>Examiner:</b> ${esc(v.q)}</div><textarea id="vv-in" rows="5" placeholder="Your answer"></textarea><div class="row2"><button class="btn" id="vv-ans">Answer</button><button id="vv-idk">I don't know</button></div>`;
+ else{const c=k=>v.h.filter(x=>x.v===k).length;h+=`<div class="note"><h3>Viva finished</h3><p>Good: ${c('good')} · Partly right: ${c('partial')} · Needs work: ${c('wrong')}</p><p class="small">Read the feedback above, then revise the points marked partly right or needs work.</p><div class="row2"><button class="btn" id="vv-go">Another viva</button><button id="vv-set">Change unit</button><button data-u="${v.u.id}">Study this unit</button></div></div>`}
+ const keep=$('vv-in')?$('vv-in').value:'';$('pane').innerHTML=h;if($('vv-in')&&keep)$('vv-in').value=keep;
+ const last=$('pane').lastElementChild;if(v.h.length&&last)last.scrollIntoView({block:'nearest'})}
+
+/* ---- Search ---- */
+let SIX=null,SR=[],srT=null;
+function sIndex(){if(SIX)return SIX;SIX=[];for(const k in SUBJ)SUBJ[k].U.forEach(u=>{
+ u.notes.forEach((n,i)=>SIX.push({k:'Notes',u,i,h:plain(n.h),t:plain(n.h+' . '+(n.b||[]).join(' ')+(n.tb?' '+n.tb.flat(2).join(' '):''))}));
+ u.cards.forEach((c,i)=>SIX.push({k:'Flashcard',u,i,h:plain(c[0]),a:c[1],t:plain(c[0]+' '+c[1])}));
+ (u.clin||[]).forEach((c,i)=>SIX.push({k:'Clinical',u,i,h:plain(c[0]),t:plain(c.join(' '))}));
+ (u.mn||[]).forEach((m,i)=>SIX.push({k:'Mnemonic',u,i,h:plain(m[1]),t:plain(m[1]+' '+m[2])}));
+ (FIG[u.id]||[]).forEach((g,i)=>SIX.push({k:'Diagram',u,i,h:plain(g.t),t:plain(g.t+' '+g.c)}))});return SIX}
+function search(q){special('Search all subjects','search');$('pane').innerHTML=`<div class="srch"><input class="sinp" id="sr-in" type="search" placeholder="e.g. portal vein, osteon, Krebs cycle" aria-label="Search all subjects"></div><div id="sr-out"></div>`;
+ const i=$('sr-in');i.value=q||'';srun();if(!q||matchMedia('(hover:hover)').matches)i.focus()}
+const rxe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function srun(){const q=$('sr-in').value.trim().toLowerCase(),out=$('sr-out'),w=q.split(/\s+/).filter(x=>x.length>1);
+ if(!w.length){out.innerHTML='<p class="small" style="margin-top:12px">Searches the notes, flashcards, clinical cases, mnemonics and diagrams of all five subjects.</p>';return}
+ const R={Notes:0,Diagram:1,Clinical:2,Flashcard:3,Mnemonic:4};
+ SR=sIndex().filter(e=>{const t=e.t.toLowerCase();return w.every(x=>t.includes(x))}).map(e=>({e,s:(w.every(x=>e.h.toLowerCase().includes(x))?0:10)+R[e.k]})).sort((a,b)=>a.s-b.s).slice(0,80).map(x=>x.e);
+ const hl=s=>{let r=esc(s);w.forEach(x=>{r=r.replace(new RegExp('('+rxe(esc(x))+')','gi'),'<mark>$1</mark>')});return r};
+ out.innerHTML=`<p class="small" style="margin:12px 0">${SR.length?SR.length+(SR.length===80?'+':'')+' results':'No results. Try a shorter or different word.'}</p>`+SR.map((e,j)=>{const t=e.t,p=t.toLowerCase().indexOf(w[0]),a=Math.max(0,p-60),sn=(a?'…':'')+t.slice(a,a+170)+(a+170<t.length?'…':'');
+  return `<button class="sres" data-sr="${j}"><small>${e.k} · ${SUBJ[sOf(e.u.id)].name} · ${e.u.name}</small><b>${hl(e.h)}</b><span>${hl(sn)}</span></button>`}).join('')}
+function srOpen(j){const e=SR[j];if(!e)return;
+ if(e.k==='Flashcard'){const b=document.querySelector(`[data-sr="${j}"]`);let a=b.querySelector('.ans');if(a){a.remove();return}a=document.createElement('div');a.className='ans';a.innerHTML='<b>Answer:</b> '+e.a;b.append(a);return}
+ const tb={Notes:'notes',Clinical:'clin',Mnemonic:'mn',Diagram:'figs'}[e.k];open(e.u.id,tb);
+ const el=e.k==='Notes'?$('n'+e.i):e.k==='Diagram'?document.querySelectorAll('#figs .fig')[e.i]:e.k==='Clinical'?document.querySelectorAll('#pane .note')[e.i]:null;
+ if(el){el.scrollIntoView({block:'start'});scrollBy(0,-130);el.classList.add('flashhl')}}
+
+/* ---- Read aloud ---- */
+let RD=null,rdRate=1;
+function rdStop(){RD=null;try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.note.reading').forEach(n=>n.classList.remove('reading'));const b=$('rd-go');if(b)b.textContent='🔊 Read aloud'}
+function rdVoice(){const v=speechSynthesis.getVoices();return v.find(x=>/en[-_]NG/i.test(x.lang))||v.find(x=>/en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
+function rdStart(){if(!('speechSynthesis' in window)){$('rd-msg').textContent='Read-aloud is not available in this browser.';return}
+ if(RD){rdStop();return}const q=[];cur.notes.forEach((n,i)=>{q.push({i,t:plain(n.h)});(n.b||[]).forEach(x=>q.push({i,t:plain(x)}));if(n.tb)n.tb[1].forEach(r=>q.push({i,t:r.map((c,j)=>plain(n.tb[0][j]||'')+': '+plain(c)).join('. ')}))});
+ const me={q,k:0,ni:-1};RD=me;$('rd-go').textContent='■ Stop reading';
+ const next=()=>{if(RD!==me)return;if(me.k>=me.q.length){rdStop();return}const c=me.q[me.k++];
+  if(c.i!==me.ni){document.querySelectorAll('.note.reading').forEach(n=>n.classList.remove('reading'));const el=$('n'+c.i);if(el){el.classList.add('reading');el.scrollIntoView({block:'center',behavior:'smooth'})}me.ni=c.i}
+  const u=new SpeechSynthesisUtterance(c.t.replace(/→/g,' leads to ').replace(/↑/g,' increased ').replace(/↓/g,' decreased '));u.rate=rdRate;const v=rdVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.onend=next;u.onerror=next;speechSynthesis.speak(u)};
+ next()}
+
+/* ---- Theme ---- */
+function thmGet(){let t='';try{t=localStorage.getItem('sh-theme')||''}catch(e){}return t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function thmSet(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('sh-theme',t)}catch(e){}const b=$('thm');if(b){b.textContent=t==='dark'?'☀︎ Light':'☾ Dark';b.setAttribute('aria-label',t==='dark'?'Switch to light mode':'Switch to dark mode')}}
+thmSet(thmGet());
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset,id=t.id;
+ if(id==='thm')return thmSet(thmGet()==='dark'?'light':'dark');
+ if(id==='t-today'||id==='td-home')return today();
+ if(id==='t-miss'||id==='mx-home')return mistakes();
+ if(id==='t-mock'||id==='mx-again')return mockSetup();
+ if(id==='t-spot'||id==='sp-set')return spotSetup();
+ if(id==='t-viva'||id==='vv-set')return vivaSetup();
+ if(id==='back2')return back();
+ if(d.ts){tsub=d.ts;return today()}
+ if(d.tg){S.tgt=+d.tg;save();return today()}
+ if(id==='td-go')return todayStart(false);
+ if(id==='td-more')return todayStart(true);
+ if(d.mx){qsrc=()=>missQs(d.mx).slice(0,30);return qstart()}
+ if(d.xs){mxS.has(d.xs)?mxS.delete(d.xs):mxS.add(d.xs);return mockSetup()}
+ if(d.xn){mxN=+d.xn;return mockSetup()}
+ if(d.xt){mxT=d.xt;return mockSetup()}
+ if(id==='mx-go')return mxStart();
+ if(d.xo!=null&&MX&&!MX.done){MX.a[MX.i]=+d.xo;document.querySelectorAll('[data-xo]').forEach(b=>b.classList.toggle('pick',b===t));const g=document.querySelector(`[data-xj="${MX.i}"]`);if(g)g.classList.add('ans');return}
+ if(id==='mx-prev')return mxGo(MX.i-1);
+ if(id==='mx-next')return mxGo(MX.i+1);
+ if(d.xj!=null&&MX&&!MX.done)return mxGo(+d.xj);
+ if(id==='mx-fin')return mxQ(true);
+ if(id==='mx-keep')return mxQ();
+ if(id==='mx-fin2')return mxFinish(false);
+ if(d.xai!=null)return mxAI(+d.xai);
+ if(id==='mx-save'){MX.qs.forEach((q,i)=>{if(q.t==='sa')rec(q,mxMark(q,MX.a[i]),true)});MX.saved=true;mxSum();save();mxReview();return $('mx-sum').scrollIntoView()}
+ if(d.sps){spS=d.sps;return spotSetup()}
+ if(d.spn){spN=+d.spn;return spotSetup()}
+ if(d.spt){spTm=+d.spt;return spotSetup()}
+ if(id==='sp-go')return spStart();
+ if(id==='sp-chk')return spCheck(false);
+ if(id==='sp-skip'){if($('sp-in'))$('sp-in').value='';return spCheck(false)}
+ if(id==='sp-ok'){SP.res[SP.i].ok=true;t.remove();return}
+ if(id==='sp-next'){SP.i++;return SP.i<SP.st.length?spShow():spEnd()}
+ if(d.uf)return open(d.uf,'figs');
+ if(d.vs){vvS=d.vs;vvU='any';return vivaSetup()}
+ if(id==='vv-go'){if(aiOK())return vivaSetup();return vivaStart()}
+ if(id==='vv-ans')return vivaAnswer();
+ if(id==='vv-idk')return vivaAnswer("I don't know.");
+ if(id==='vv-retry')return vivaCall();
+ if(d.sr!=null)return srOpen(+d.sr);
+ if(id==='rd-go')return rdStart();
+ if(id==='rd-sp'){rdRate=rdRate===1?1.25:rdRate===1.25?1.5:rdRate===1.5?.85:1;t.textContent='Speed '+rdRate+'×';return}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='vv-u'){vvU=t.value;return}
+ if(t.dataset.xk&&MX){const [i,j]=t.dataset.xk.split(':').map(Number);MX.sa[i][j]=t.checked;$('mx-sum').innerHTML=mxSum()}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(mode==='mock'&&MX&&!MX.done){if(t.dataset.xg!=null){const a=MX.a[MX.i]=MX.a[MX.i]||[];a[+t.dataset.xg]=t.value}else if(t.id==='mx-sa')MX.a[MX.i]=t.value;
+  const x=MX.a[MX.i],g=document.querySelector(`[data-xj="${MX.i}"]`);if(g)g.classList.toggle('ans',!!x&&(Array.isArray(x)?x.some(v=>v):!!x.trim()))}
+ if(t.id==='sr-in'){clearTimeout(srT);srT=setTimeout(srun,180)}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;
+ if(t.id==='sp-in'){e.preventDefault();if(SP&&SP.ans==null)spCheck(false)}
+ else if(t.id==='hs-in'){e.preventDefault();search(t.value)}});
+$('hs-f').addEventListener('submit',e=>{e.preventDefault();search($('hs-in').value)});
+
+function aiOK(){return sample?'':!API?'The AI tools are not switched on yet.':!navigator.onLine?'You are offline. This needs internet.':'Sign in with your PIN (top of the home page) to use the AI tools.'}
+function aiVivaCall(o){return srv('ai',Object.assign({kind:'viva'},o))}
+function aiMarkCall(sj,q,a){return srv('ai',{kind:'mark',subject:sj,question:q.q,points:q.k,answer:a})}
 
 setSubj(S.subj||'anat');home();
 
