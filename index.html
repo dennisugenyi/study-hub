@@ -49,8 +49,56 @@ textarea{font:inherit;font-size:16px;width:100%;padding:12px;border-radius:10px;
 @media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute);font-size:12.5px}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style id="fig-css">
+.fig{margin:0 0 18px;background:var(--card);border-radius:14px;padding:14px}
+.fig h3{margin:0 0 8px;font-size:17px}
+.figw{overflow-x:auto;border-radius:10px;cursor:zoom-in}
+.figw svg{display:block;width:100%;height:auto}
+.fig figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.45}
+svg .paper{fill:#fbf8f0}
+svg .sk{fill:none;stroke:#3d3a36;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+svg .sk .th{stroke-width:2.2}
+svg .sk .fi{stroke-width:.7;stroke:#6b6760}
+svg .sk .bm{stroke-width:2.6}
+svg .sk .nu{fill:#5a4f6e;fill-opacity:.82;stroke:#3a3346;stroke-width:.6}
+svg .sk .dk{fill:#4a4540;stroke:none}
+svg .sk .lt{fill:#ece6da}
+svg .sk .sh{fill:url(#hatch);stroke-width:.9}
+svg .sk .rd{fill:#c9746e;fill-opacity:.75;stroke:#8a4a45;stroke-width:.6}
+svg .sk .bl{fill:#7d93b8;fill-opacity:.7;stroke:#4c5f80;stroke-width:.6}
+svg .sk .co{stroke:#b07d8a;stroke-width:1.1}
+svg .sk .ef{stroke:#3d3a36;stroke-width:.8}
+svg .sk .ef2{stroke:#2e2a26;stroke-width:1.5}
+svg .sk .cl{stroke-width:2.4;stroke:#5b4a3a}
+svg .sk .mt{stroke-width:4;stroke:#5a4f6e}
+svg .sk .mt2{stroke-width:4;stroke:#a35b7a}
+svg .sk .mt3{stroke-width:5;stroke:#6e9e68}
+svg .sk .mt4{stroke-width:5;stroke:#c06a6a}
+svg .sk .mt5{stroke-width:5;stroke:#6a85b8}
+svg .sk .mus{stroke:#a3687a;stroke-width:3}
+svg .sk .disc{stroke-width:3.2;stroke:#2a2622}
+svg .sk .pk{fill:#e8b8c4;fill-opacity:.55}
+svg .sk .pu{fill:#b9a8d6;fill-opacity:.55}
+svg .sk .ye{fill:#f0d98a;fill-opacity:.6}
+svg .sk .gr{fill:#a9cfa4;fill-opacity:.6}
+svg .lb text{font:14.5px Literata,Georgia,serif;fill:#1f1d1b}
+svg .lb text.b{font-weight:700;font-size:15.5px}
+svg .lb text.at{font-weight:600;font-size:15px}
+svg .lb text.sm{font-size:12.5px;fill:#55504a}
+svg .lb .ld{fill:none;stroke:#6d675f;stroke-width:.9}
+svg .lb .ldd{fill:#6d675f}
+.fgz{position:fixed;inset:0;z-index:60;background:#fbf8f0;overflow:auto;-webkit-overflow-scrolling:touch}
+.fgz svg{display:block;height:auto}
+.fgz .zb{position:fixed;top:10px;right:64px;z-index:61;background:#10131a;color:#fff;border:none;border-radius:22px}
+.fgz .x{position:fixed;top:10px;right:10px;z-index:61;background:#10131a;color:#fff;border:none;border-radius:22px;min-width:44px}
+.fgz .zt{position:sticky;left:0;top:0;padding:14px 190px 6px 14px;font-weight:700;color:#1f1d1b;min-height:44px}
+</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="pencil" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="6" stroke="#8a847a" stroke-width="1"/></pattern>
+</defs></svg>
 
 <style>
 .top{background:var(--red);color:#fff}
@@ -1887,16 +1935,648 @@ function home(){let tm=0,td=0,qs=[],tp=0;
  $('s-all').textContent=all+'%';$('ring').setAttribute('stroke-dasharray',(all*2.64)+' 264');
  $('go-due').disabled=!td;$('go-due').textContent=td?'Review '+td+' due cards':'All cards reviewed';}
 
+// ===== Pencil-sketch diagram toolkit =====
+const FG=(()=>{let seed=1,X0=0,X1=0;const sd=s=>{seed=s||1;X0=0;X1=0};const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const r=(a,b)=>a+(b-a)*rnd();const f=n=>Math.round(n*10)/10;
+const cls=c=>c?` class="${c}"`:'';
+// smooth closed/open path through points (Catmull-Rom → Bézier)
+const smooth=(P,closed)=>{const n=P.length;if(n<2)return'';const g=i=>closed?P[(i+n)%n]:P[Math.max(0,Math.min(n-1,i))];
+ let d=`M${f(P[0][0])} ${f(P[0][1])}`;const m=closed?n:n-1;
+ for(let i=0;i<m;i++){const p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);
+  d+=`C${f(p1[0]+(p2[0]-p0[0])/6)} ${f(p1[1]+(p2[1]-p0[1])/6)} ${f(p2[0]-(p3[0]-p1[0])/6)} ${f(p2[1]-(p3[1]-p1[1])/6)} ${f(p2[0])} ${f(p2[1])}`}
+ return d+(closed?'Z':'')};
+const pa=(d,c)=>`<path d="${d}"${cls(c)}/>`;
+const ln=(x1,y1,x2,y2,c)=>pa(`M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}`,c);
+const pl=(P,c,closed)=>pa(smooth(P,closed),c);
+const ci=(x,y,R,c)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(R)}"${cls(c)}/>`;
+const el=(x,y,rx,ry,rot,c)=>`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}"${rot?` transform="rotate(${f(rot)} ${f(x)} ${f(y)})"`:''}${cls(c)}/>`;
+const rc=(x,y,w,h,c,rr=0)=>`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"${rr?` rx="${rr}"`:''}${cls(c)}/>`;
+// irregular blob (cell outline)
+const blob=(x,y,R,c,n=10,j=.14,ry)=>{ry=ry||R;const P=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,k=1+r(-j,j);P.push([x+Math.cos(a)*R*k,y+Math.sin(a)*ry*k])}return pl(P,c,true)};
+// wavy line
+const wav=(x1,y1,x2,y2,amp,waves,c,ph=0)=>{const P=[],N=Math.max(6,Math.round(waves*6)),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;
+ for(let i=0;i<=N;i++){const t=i/N,s=Math.sin(t*waves*Math.PI*2+ph)*amp;P.push([x1+dx*t+nx*s,y1+dy*t+ny*s])}return pl(P,c)};
+const nu=(x,y,rx,ry,rot,c)=>el(x,y,rx,ry||rx,rot||0,'nu'+(c?' '+c:''));
+// stipple dots inside a circle/rect area
+const dots=(x,y,w,h,n,R=.9,c='dk')=>{let s='';for(let i=0;i<n;i++)s+=ci(x+r(0,w),y+r(0,h),R*r(.6,1.3),c);return s};
+const T=(x,y,t,a='start',c)=>{const w=t.replace(/<[^>]+>/g,'').length*(c==='b'?8.3:c==='sm'?6.4:7.4);const a0=a==='start'?x:a==='end'?x-w:x-w/2;X0=Math.min(X0,a0);X1=Math.max(X1,a0+w);return `<text x="${f(x)}" y="${f(y)}" text-anchor="${a}"${cls(c)}>${t}</text>`};
+// leader-line label: (px,py) point on drawing → text at (tx,ty)
+const lb=(px,py,tx,ty,t,a)=>{a=a||(tx<px?'end':'start');const w=t.replace(/<[^>]+>/g,'').length*7.4,L=a==='start'?tx:a==='end'?tx-w:tx-w/2,R=L+w;let gx,gy=ty-5;
+ if(px>R+2)gx=R+3;else if(px<L-2)gx=L-3;else{gx=Math.max(L,Math.min(R,px));gy=py<ty?ty-14:ty+5}
+ return `<path d="M${f(px)} ${f(py)}L${f(gx)} ${f(gy)}" class="ld"/>`+ci(px,py,1.8,'ldd')+T(tx,ty,t,a)};
+const svg=(w,h,draw,labels)=>{const a=Math.floor(Math.min(0,X0-8)),b=Math.ceil(Math.max(w,X1+8));return `<svg viewBox="${a} 0 ${b-a} ${h}" xmlns="http://www.w3.org/2000/svg" role="img"><rect x="${a}" width="${b-a}" height="${h}" class="paper"/><g class="sk" filter="url(#pencil)">${draw}</g><g class="lb">${labels||''}</g></svg>`};
+return {sd,r,f,smooth,pa,ln,pl,ci,el,rc,blob,wav,nu,dots,T,lb,svg}})();
+const FIG={};
+// ===== Histology pencil sketches =====
+(()=>{const {sd,r,f,pa,ln,pl,ci,el,rc,blob,wav,nu,dots,T,lb,svg}=FG;
+// --- connective tissue strip under an epithelium
+const ctBase=(x,y,w,h)=>{let s='';for(let i=0;i<4;i++)s+=wav(x+5,y+12+i*(h/4),x+w-5,y+8+i*(h/4)+r(-4,4),2,r(1.5,3),'fi');s+=nu(x+w*.3,y+h*.45,7,2,8)+nu(x+w*.75,y+h*.7,6,2,-6);return s};
+// --- six epithelia in one figure
+const epi=(ox,oy,k)=>{let s='',W=150,B=oy+88;s+=ln(ox,B,ox+W,B,'bm')+ctBase(ox,B,W,34);
+ if(k==='sq'){const P=[[ox,B-3]];for(let i=0;i<5;i++){const cx=ox+15+i*30;P.push([cx-9,B-3],[cx,B-9],[cx+9,B-3]);s+=nu(cx,B-5,8,2.6)}P.push([ox+W,B-3]);s+=pl(P);for(let i=1;i<5;i++)s+=ln(ox+i*30,B,ox+i*30,B-3)}
+ if(k==='cu'){for(let i=0;i<6;i++){const x=ox+i*25;s+=rc(x,B-25,25,25);s+=ci(x+12.5,B-12.5,5.5,'nu')}}
+ if(k==='co'){for(let i=0;i<7;i++){const x=ox+i*21.4;if(i===3){s+=pa(`M${x+3} ${B}L${x+6} ${B-20}Q${x-2} ${B-46} ${x+3} ${B-58}L${x+18} ${B-58}Q${x+24} ${B-46} ${x+16} ${B-20}L${x+18} ${B}Z`,'lt');s+=el(x+11,B-8,5,2.5,0,'nu');continue}
+   s+=rc(x,B-58,21.4,58);s+=nu(x+10.7,B-18,4,8);for(let m=0;m<6;m++)s+=ln(x+2+m*3.4,B-58,x+2+m*3.4,B-62)}}
+ if(k==='ps'){for(let i=0;i<7;i++){const x=ox+i*21.4;s+=rc(x,B-64,21.4,64);s+=nu(x+10.7,B-12-((i*37)%3)*16,4,6.5);if(i!==4)for(let m=0;m<5;m++)s+=ln(x+3+m*4,B-64,x+2+m*4,B-73)}
+   s+=pa(`M${ox+92} ${B-64}Q${ox+82} ${B-40} ${ox+92} ${B-22}L${ox+104} ${B-22}Q${ox+114} ${B-40} ${ox+104} ${B-64}Z`,'lt')}
+ if(k==='ss'){for(let i=0;i<8;i++){s+=rc(ox+i*18.75,B-14,18.75,14);s+=ci(ox+9+i*18.75,B-7,3.5,'nu')}
+   for(let row=0;row<3;row++)for(let i=0;i<6;i++){const x=ox+12+i*25+(row%2)*10,y=B-24-row*14;s+=blob(x,y,11.5,'',7,.1,7);s+=ci(x,y,3.4,'nu')}
+   for(let row=0;row<2;row++)for(let i=0;i<5;i++){const x=ox+15+i*30+row*12,y=B-70-row*6;s+=el(x,y,15,3.2);s+=nu(x,y,5,1.3)}}
+ if(k==='tr'){for(let i=0;i<8;i++){s+=rc(ox+i*18.75,B-13,18.75,13);s+=ci(ox+9+i*18.75,B-6.5,3.3,'nu')}
+   for(let i=0;i<6;i++){const x=ox+12+i*25;s+=blob(x,B-27,11,'',7,.1,8);s+=ci(x,B-27,3.4,'nu')}
+   for(let i=0;i<4;i++){const x=ox+19+i*37;s+=pa(`M${x-18} ${B-36}Q${x-19} ${B-62} ${x} ${B-63}Q${x+19} ${B-62} ${x+18} ${B-36}Z`);s+=ci(x-5,B-47,3.6,'nu')+(i%2?ci(x+6,B-48,3.6,'nu'):'')}}
+ return s};
+FIG['h-epi']=[
+{t:'Types of epithelium',c:'Compare the shapes of the surface cells and count the layers. All rest on a basement membrane over connective tissue.',s:()=>{sd(11);const K=[['sq','Simple squamous','alveoli, endothelium'],['cu','Simple cuboidal','kidney tubules, thyroid'],['co','Simple columnar','stomach, intestine'],['ps','Pseudostratified ciliated','trachea, bronchi'],['ss','Stratified squamous','oesophagus, skin'],['tr','Transitional','bladder, ureter']];let d='',l='';
+ K.forEach(([k,n,w],i)=>{const ox=15+(i%3)*170,oy=8+Math.floor(i/3)*178;d+=epi(ox,oy,k);l+=T(ox+75,oy+140,n,'middle','b')+T(ox+75,oy+157,w,'middle','sm')});
+ l+=lb(430,60,500,20,'goblet cell','start')+lb(372,36,330,20,'microvilli','end');
+ return svg(530,360,d,l)}},
+{t:'Junctional complex and basement membrane',c:'Two neighbouring columnar cells, apex at the top. The junctions are drawn larger than life so you can see them.',s:()=>{sd(21);let d='',l='';
+ d+=rc(150,60,110,240)+rc(260,60,110,240);for(let m=0;m<14;m++){d+=ln(154+m*15.5,60,154+m*15.5,46);}
+ d+=nu(205,240,14,24)+nu(315,240,14,24);
+ d+=dots(256,66,8,14,10,1.1,'nu');
+ d+=ln(258,92,258,110,'th')+ln(262,92,262,110,'th');for(let i=0;i<3;i++)d+=ln(235,96+i*6,258,96+i*6)+ln(262,96+i*6,285,96+i*6);
+ d+=rc(252,140,5,18,'dk')+rc(263,140,5,18,'dk');for(let i=0;i<4;i++)d+=pl([[252,143+i*4],[238,138+i*6],[226,148+i*3]])+pl([[268,143+i*4],[282,138+i*6],[294,148+i*3]]);
+ for(let i=0;i<5;i++)d+=rc(257,186+i*6,6,3,'dk');
+ d+=ln(150,300,370,300,'bm')+ln(150,306,370,306,'fi');for(let x of[175,215,305,345])d+=rc(x,294,14,5,'dk')+pl([[x+7,294],[x+3,280],[x+9,268]]);
+ d+=wav(140,318,380,322,2,3,'fi')+wav(140,330,380,333,2,2.5,'fi');
+ l+=lb(259,72,400,40,'tight junction (zonula occludens)','start')+lb(260,101,400,90,'adherens junction (actin belt)','start')+lb(266,149,400,140,'desmosome (keratin filaments)','start')+lb(260,198,400,190,'gap junction (connexons)','start')+lb(352,296,400,282,'hemidesmosome','start')+lb(330,303,400,318,'basal lamina','start')+lb(300,323,400,345,'reticular lamina / CT','start')+lb(205,240,120,240,'nucleus')+lb(180,50,120,50,'microvilli');
+ return svg(560,360,d,l)}},
+{t:'Modes of glandular secretion',c:'Merocrine cells stay intact; apocrine cells lose their tip; holocrine cells break down completely.',s:()=>{sd(31);let d='',l='';
+ [['Merocrine','salivary, pancreas'],['Apocrine','mammary, axillary sweat'],['Holocrine','sebaceous gland']].forEach(([n,w],i)=>{const x=30+i*170;
+  d+=rc(x+20,60,100,130);d+=nu(x+70,165,16,13);
+  if(i===0){for(let k=0;k<5;k++)d+=ci(x+42+k*14,90+(k%2)*14,6,'lt');d+=ci(x+70,48,6,'lt')+ci(x+88,36,5,'lt')+pa(`M${x+62} 60Q${x+70} 52 ${x+78} 60`)}
+  if(i===1){d+=pl([[x+40,60],[x+52,36],[x+70,28],[x+88,36],[x+100,60]],'');d+=dots(x+50,34,40,22,14,1.6,'lt')+ci(x+60,90,7,'lt')+ci(x+82,96,7,'lt')}
+  if(i===2){d+=dots(x+28,66,84,76,40,3,'lt');d+=pl([[x+30,60],[x+45,40],[x+60,50],[x+75,32],[x+92,46],[x+110,60]]);d+=nu(x+70,165,8,7)+dots(x+40,40,60,20,8,1.2,'nu')}
+  l+=T(x+70,215,n,'middle','b')+T(x+70,232,w,'middle','sm')});
+ l+=lb(118,40,150,20,'exocytosis of vesicles')+lb(270,30,300,14,'apical cap pinched off')+lb(475,60,480,40,'whole cell becomes secretion','end');
+ return svg(540,250,d,l)}}];
+
+// --- connective tissue
+FIG['h-ct']=[
+{t:'Loose (areolar) connective tissue',c:'A spread preparation: thick wavy collagen bundles, thin branching elastic fibres, cells scattered in ground substance.',s:()=>{sd(41);let d='',l='';
+ for(let i=0;i<7;i++){const y=50+i*42+r(-10,10),x1=110,x2=430,ph=r(0,3);d+=wav(x1,y,x2,y+r(-30,30),4,r(1.5,2.5),'co',ph)+wav(x1,y+6,x2,y+6+r(-30,30),4,r(1.5,2.5),'co',ph)}
+ for(let i=0;i<6;i++){const x=r(130,410),y=r(50,330);d+=pl([[x,y],[x+r(30,60),y+r(-30,30)],[x+r(60,110),y+r(-40,40)]],'ef')+ln(x+r(30,60),y,x+r(30,60)+r(10,30),y+r(25,45),'ef')}
+ d+=pl([[150,95],[175,85],[205,92],[230,100]],'',)+pl([[150,95],[175,104],[205,100],[230,100]])+nu(188,95,13,4,-8);
+ d+=blob(330,110,20,'',11,.22)+nu(326,112,8,5)+ci(341,100,4,'lt')+ci(338,123,3,'lt');
+ d+=el(195,215,20,15)+dots(178,202,36,26,36,1.6,'dk')+nu(195,215,5,4);
+ d+=ci(340,225,14)+ci(345,222,7.5,'nu')+ci(345,222,2,'lt');
+ d+=ci(220,300,32)+pa('M190 292Q192 280 204 274','th')+nu(196,288,6,3,-60);
+ d+=ci(395,300,13)+ci(395,300,9,'nu');
+ d+=el(400,180,36,11,0)+el(400,180,29,6,0,'')+ci(390,180,4,'rd')+ci(405,180,4,'rd');
+ l+=lb(188,95,95,70,'fibroblast')+lb(330,110,470,70,'macrophage')+lb(195,215,95,200,'mast cell')+lb(340,225,470,235,'plasma cell')+lb(220,300,95,310,'adipocyte')+lb(395,300,470,320,'lymphocyte')+lb(420,183,470,165,'capillary')+lb(280,75,470,40,'collagen fibres')+lb(150,150,95,140,'elastic fibre');
+ return svg(530,350,d,l)}},
+{t:'Dense regular vs dense irregular',c:'Tendon: parallel bundles with rows of flattened fibroblast nuclei. Dermis: bundles running in all directions.',s:()=>{sd(51);let d='',l='';
+ for(let i=0;i<8;i++){const y=50+i*24;d+=wav(30,y,240,y,1.6,5,'co')+wav(30,y+8,240,y+8,1.6,5,'co');if(i<7)for(let k=0;k<3;k++)d+=nu(60+k*70+(i%2)*25,y+16,10,2.2)}
+ for(let i=0;i<14;i++){const x=r(290,470),y=r(45,220),a=r(0,Math.PI),L=r(40,80);d+=wav(x,y,x+Math.cos(a)*L,y+Math.sin(a)*L,2,1.5,'co')+wav(x+4,y+4,x+4+Math.cos(a)*L,y+4+Math.sin(a)*L,2,1.5,'co')}
+ for(let i=0;i<6;i++)d+=nu(r(300,470),r(55,220),7,2.4,r(0,180));
+ l+=T(135,262,'Dense regular (tendon)','middle','b')+T(380,262,'Dense irregular (dermis)','middle','b')+lb(95,90,60,25,'fibroblast nuclei in rows','start');
+ return svg(510,280,d,l)}}];
+
+// --- cartilage
+const lac=(x,y,rx,ry,rot)=>el(x,y,rx,ry,rot,'lt')+nu(x,y,rx*.45,ry*.45,rot);
+FIG['h-cart']=[
+{t:'Hyaline cartilage',c:'Perichondrium on the surface; chondrocytes in lacunae, often in isogenous groups; darker territorial matrix around each group.',s:()=>{sd(61);let d='',l='';
+ for(let i=0;i<4;i++)d+=wav(80,26+i*7,450,26+i*7,1.2,4,'fi');for(let k=0;k<5;k++)d+=nu(110+k*75,36,11,2);
+ for(let k=0;k<6;k++)d+=el(100+k*62,62,12,4.5,0,'lt')+nu(100+k*62,62,6,2.5);
+ const G=[[130,130,2],[250,120,4],[370,140,2],[170,230,4],[300,240,2],[410,250,4],[110,300,2],[240,320,4],[360,320,2]];
+ G.forEach(([x,y,n])=>{d+=el(x,y,n===4?34:30,n===4?26:18,r(-15,15),'sh');if(n===2){d+=lac(x-11,y,9,7)+lac(x+11,y,9,7)}else{d+=lac(x-11,y-9,9,7)+lac(x+11,y-9,9,7)+lac(x-11,y+9,9,7)+lac(x+11,y+9,9,7)}});
+ l+=lb(250,30,470,24,'fibrous layer')+lb(162,62,470,58,'chondrogenic layer')+lb(162,62,20,58,'chondroblast','start')+lb(250,120,470,110,'isogenous group')+lb(239,111,20,120,'lacuna')+lb(241,129,20,145,'chondrocyte nucleus')+lb(275,135,470,150,'territorial matrix (capsule)')+lb(215,180,470,195,'interterritorial matrix')+T(470,10,'perichondrium','start','sm');
+ return svg(560,350,d,l)}},
+{t:'Elastic cartilage and fibrocartilage',c:'Elastic: dark branching elastic fibres in the matrix (needs an elastic stain). Fibrocartilage: rows of chondrocytes between parallel collagen bundles, no perichondrium.',s:()=>{sd(71);let d='',l='';
+ for(let i=0;i<16;i++){const x=r(30,230),y=r(40,230);d+=pl([[x,y],[x+r(-20,20),y+r(10,25)],[x+r(-30,30),y+r(25,50)]],'ef2')}
+ for(let i=0;i<9;i++){const x=55+(i%3)*70+r(-8,8),y=70+Math.floor(i/3)*65+r(-8,8);d+=lac(x,y,10,8)+(i%2?lac(x+20,y+4,9,7):'')}
+ for(let i=0;i<7;i++){const y=45+i*30;d+=wav(290,y,500,y,2,4,'co')+wav(290,y+6,500,y+6,2,4,'co')}
+ for(let i=0;i<3;i++)for(let k=0;k<4;k++)d+=lac(310+k*50+(i%2)*20,64+i*60,8,6);
+ l+=T(130,268,'Elastic (ear, epiglottis)','middle','b')+T(395,268,'Fibrocartilage (disc, symphysis)','middle','b')+lb(150,150,100,22,'elastic fibres','middle')+lb(330,64,330,22,'row of chondrocytes','middle')+lb(450,111,470,22,'collagen bundles','middle');
+ return svg(520,285,d,l)}}];
+
+// --- bone
+FIG['h-bone']=[
+{t:'Compact bone: the osteon (Haversian system), transverse section',c:'Ground bone section. Concentric lamellae surround a central canal; osteocytes sit in lacunae joined by canaliculi; a cement line marks each osteon.',s:()=>{sd(81);let d='',l='';const cx=245,cy=190;
+ d+=blob(330,70,70,'',14,.05)+blob(330,70,52,'',14,.05)+blob(330,70,36,'',12,.05)+ci(330,70,10);
+ for(let i=0;i<6;i++)d+=pl([[380+i*12,240],[400+i*12,300],[390+i*12,360]]);
+ d+=blob(cx,cy,104,'cl',16,.04);
+ for(let R=26;R<=96;R+=12)d+=blob(cx,cy,R,'',14,.03);
+ d+=ci(cx,cy,15,'lt')+ci(cx-4,cy-2,5,'rd')+ci(cx+6,cy+4,3.5,'bl');
+ for(let R=32;R<=92;R+=12){const n=Math.round(R/9);for(let k=0;k<n;k++){const a=k/n*Math.PI*2+R,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;d+=el(x,y,5,2.2,a*57.3+90,'nu');for(let c=0;c<3;c++){const b=a+r(-.3,.3),q=r(4,9);d+=ln(x+Math.cos(b)*2,y+Math.sin(b)*2,x+Math.cos(b)*q,y+Math.sin(b)*q,'fi')}}}
+ d+=ln(30,300,150,250)+ln(30,314,155,262);
+ l+=lb(cx,cy,30,40,'Haversian (central) canal','start')+lb(cx+4,cy+4,30,70,'blood vessel in canal','start')+lb(cx+68,cy,500,170,'concentric lamellae','start')+lb(cx-56,cy+40,30,250,'osteocyte in lacuna','start')+lb(cx+102,cy+20,500,210,'cement line','start')+lb(395,300,500,300,'interstitial lamellae','start')+lb(90,282,30,340,'Volkmann canal','start')+lb(380,70,500,70,'neighbouring osteon','start');
+ return svg(560,370,d,l)}},
+{t:'Epiphyseal growth plate (endochondral ossification)',c:'From the epiphysis (top) to the diaphysis (bottom): resting → proliferation → hypertrophy → calcification → ossification.',s:()=>{sd(91);let d='',l='';
+ for(let i=0;i<14;i++)d+=lac(r(150,360),r(25,80),7,5,r(0,180));
+ for(let c=0;c<6;c++)for(let k=0;k<6;k++)d+=lac(160+c*38,98+k*15,13,4.5);
+ for(let c=0;c<6;c++)for(let k=0;k<3;k++)d+=el(160+c*38,198+k*26,14,11,0,'lt')+nu(160+c*38,198+k*26,3,3);
+ for(let c=0;c<7;c++)d+=rc(140+c*38,268,8,48,'dk');for(let c=0;c<6;c++)d+=el(160+c*38,290,12,13,0,'lt');
+ for(let c=0;c<7;c++){d+=rc(140+c*38,320,9,82,'sh');for(let k=0;k<4;k++)d+=el(138+c*38,330+k*20,3.5,2.2,90,'nu')}
+ for(let c=0;c<6;c++)d+=dots(152+c*38,328,22,70,6,2.6,'rd');
+ const Z=[[25,85,'reserve (resting)'],[90,185,'proliferation'],[185,262,'hypertrophy'],[262,318,'calcified cartilage'],[318,405,'ossification']];
+ Z.forEach(([a,b,n])=>{d+=ln(400,a+3,408,a+3)+ln(408,a+3,408,b-3)+ln(400,b-3,408,b-3);l+=T(416,(a+b)/2+5,n,'start')});
+ l+=T(250,14,'epiphysis','middle','sm')+T(250,420,'diaphysis (marrow cavity)','middle','sm')+lb(138,350,40,350,'osteoblasts on spicule','start')+lb(165,350,40,380,'marrow / vessels','start')+lb(160,128,40,128,'cell columns','start');
+ return svg(560,430,d,l)}},
+{t:'Bone cells',c:'Osteoblasts line the surface making osteoid; osteocytes are trapped in lacunae; osteoclasts resorb bone in Howship lacunae.',s:()=>{sd(95);let d='',l='';
+ d+=pl([[30,160],[120,150],[200,165],[260,200],[330,205],[420,170],[500,175],[500,260],[30,260]],'sh',true);
+ for(let i=0;i<5;i++){const x=45+i*30;d+=rc(x,118,26,30,'',4)+nu(x+13,128,7,7)}
+ d+=pl([[30,152],[190,150]],'th');d+=el(330,240,9,4,0,'nu')+ln(321,240,310,236,'fi')+ln(339,240,350,246,'fi')+ln(330,236,333,226,'fi');
+ d+=pa('M250 196Q290 230 340 205','lt');d+=pl([[245,196],[250,150],[290,135],[335,150],[345,200]],'');for(let k=0;k<5;k++)d+=nu(268+k*15,160+(k%2)*10,5,5);for(let k=0;k<9;k++)d+=ln(258+k*9,203+Math.sin(k)*4,258+k*9,212+Math.sin(k)*4,'fi');
+ l+=lb(73,128,40,40,'osteoblasts')+lb(120,152,140,80,'osteoid')+lb(330,240,460,300,'osteocyte in lacuna','end')+lb(295,150,400,60,'osteoclast (multinucleated)')+lb(300,210,400,110,'ruffled border')+lb(330,220,420,140,'Howship lacuna')+lb(450,220,470,240,'mineralised bone','end');
+ return svg(530,300,d,l)}}];
+
+// --- muscle
+FIG['h-musc']=[
+{t:'Skeletal muscle: longitudinal and transverse sections',c:'LS: long fibres with cross-striations and many flattened peripheral nuclei. TS: polygonal fibres with nuclei at the edge, endomysium around each, perimysium around the fascicle.',s:()=>{sd(101);let d='',l='';
+ for(let i=0;i<4;i++){const y=40+i*42;d+=pl([[20,y],[260,y+r(-2,2)]])+pl([[20,y+36],[260,y+36+r(-2,2)]]);for(let x=24;x<258;x+=5)d+=ln(x,y+2,x,y+34,x%10?'fi':'th');for(let k=0;k<3;k++)d+=nu(55+k*75+i*10,y+(k%2?3:33),11,2.4)}
+ d+=blob(400,120,104,'th',18,.04);for(let row=0;row<6;row++)for(let k=0;k<6;k++){const x=318+k*33+(row%2)*16,y=50+row*29;if(Math.hypot((x-400)/92,(y-120)/92)>1)continue;d+=blob(x,y,16,'',6,.07,15);const a=r(0,6.28);d+=nu(x+Math.cos(a)*12,y+Math.sin(a)*12,3.4,1.8,a*57.3+90)}
+ d+=ci(445,195,6)+ci(445,195,3,'rd');
+ l+=T(140,215,'LS','middle','b')+T(400,248,'TS','middle','b')+lb(130,41,140,22,'peripheral nucleus','middle')+lb(200,60,280,30,'cross-striations','start')+lb(300,120,280,120,'perimysium','end')+lb(336,80,290,200,'endomysium','end')+lb(445,195,500,220,'capillary','end');
+ return svg(520,260,d,l)}},
+{t:'The sarcomere: relaxed and contracted',c:'Z line to Z line. On contraction the I band and H zone shorten; the A band stays the same length.',s:()=>{sd(111);let d='',l='';
+ const S=(y,z1,z2,ov)=>{let s='';const m=(z1+z2)/2;s+=pl([[z1,y-36],[z1+5,y-18],[z1-5,y],[z1+5,y+18],[z1,y+36]],'th')+pl([[z2,y-36],[z2+5,y-18],[z2-5,y],[z2+5,y+18],[z2,y+36]],'th')+ln(m,y-30,m,y+30,'th');
+  const tl=(z2-z1)/2-ov;for(let k=0;k<5;k++){const yy=y-28+k*14;s+=ln(z1,yy,z1+tl,yy)+ln(z2,yy,z2-tl,yy)}
+  for(let k=0;k<4;k++){const yy=y-21+k*14;s+=ln(m-95,yy,m+95,yy,'mt');for(let h=0;h<8;h++){s+=ln(m-90+h*11,yy,m-86+h*11,yy-4,'fi')+ln(m+90-h*11,yy,m+86-h*11,yy-4,'fi')}}return s};
+ d+=S(70,60,460,40)+S(240,110,410,85);
+ l+=T(20,74,'Relaxed','start','b')+T(20,244,'Contracted','start','b');
+ const br=(x1,x2,y,t)=>`<path d="M${x1} ${y-6}L${x1} ${y}L${x2} ${y}L${x2} ${y-6}" class="ld"/>`+T((x1+x2)/2,y+16,t,'middle','sm');
+ l+=br(165,355,124,'A band (thick filaments)')+br(60,165,124,'I band')+br(220,300,148,'H zone')+br(215,305,294,'A band (same length)')+br(110,215,294,'I band (shorter)');
+ l+=lb(60,36,60,18,'Z line','middle')+lb(260,36,260,18,'M line','middle')+lb(400,42,470,18,'thin (actin)','middle')+lb(290,63,380,160,'thick (myosin)','start');
+ return svg(520,330,d,l)}},
+{t:'Cardiac muscle (LS)',c:'Branching fibres, one or two central nuclei with a pale perinuclear zone, and dark step-like intercalated discs.',s:()=>{sd(121);let d='',l='';
+ const F=[[30,60],[30,120],[30,180]];
+ for(let i=0;i<3;i++){const y=50+i*62;d+=pl([[20,y],[150,y+4],[260,y-2],[380,y+3],[500,y]])+pl([[20,y+34],[150,y+38],[260,y+32],[380,y+37],[500,y+34]]);for(let x=24;x<498;x+=6)d+=ln(x,y+3,x,y+31,'fi');for(let k=0;k<3;k++){const x=80+k*150+i*30;d+=el(x,y+17,16,8,0,'lt')+nu(x,y+17,9,4)}
+  const dx=150+i*80;d+=pl([[dx,y+2],[dx,y+12],[dx+8,y+12],[dx+8,y+24],[dx,y+24],[dx,y+34]],'disc')}
+ d+=pl([[300,84],[330,112]])+pl([[320,84],[350,112]]);
+ l+=lb(150,58,150,22,'intercalated disc','middle')+lb(110,67,40,240,'central nucleus','start')+lb(125,60,260,240,'pale perinuclear zone','middle')+lb(335,100,470,240,'branching','end');
+ return svg(520,250,d,l)}},
+{t:'Smooth muscle: LS and TS',c:'Spindle-shaped cells with a single central elongated nucleus, no striations. In TS, only the widest profiles show a nucleus.',s:()=>{sd(131);let d='',l='';
+ for(let row=0;row<6;row++)for(let k=0;k<3;k++){const x=30+k*80+(row%2)*40,y=40+row*28;d+=pa(`M${x} ${y}Q${x+40} ${y-13} ${x+80} ${y}Q${x+40} ${y+13} ${x} ${y}Z`);d+=nu(x+40,y,15,2.6)}
+ for(let i=0;i<26;i++){const x=320+(i%6)*30+r(-5,5)+(Math.floor(i/6)%2)*12,y=45+Math.floor(i/6)*36+r(-4,4),R=r(6,14);d+=blob(x,y,R,'',7,.12);if(R>11)d+=ci(x,y,3.4,'nu')}
+ l+=T(140,225,'LS','middle','b')+T(400,225,'TS','middle','b')+lb(150,124,150,208,'central elongated nucleus','middle')+lb(380,81,480,208,'profile cut through nucleus','end');
+ return svg(520,240,d,l)}}];
+
+// --- nervous tissue
+FIG['h-nerv']=[
+{t:'Multipolar neuron',c:'Large cell body with a pale nucleus, prominent nucleolus and Nissl bodies. Nissl bodies are absent from the axon hillock and axon.',s:()=>{sd(141);let d='',l='';
+ d+=blob(150,150,48,'',12,.1);d+=ci(150,148,18,'lt')+ci(152,146,4.5,'nu');d+=dots(110,110,80,80,0);for(let i=0;i<34;i++){const a=r(0,6.28),R=r(22,40);if(Math.cos(a)>.75&&Math.abs(Math.sin(a))<.4)continue;d+=el(150+Math.cos(a)*R,150+Math.sin(a)*R,3,1.6,r(0,180),'dk')}
+ const den=(x,y,a,L,dep)=>{if(dep>2)return'';const x2=x+Math.cos(a)*L,y2=y+Math.sin(a)*L;return pl([[x,y],[(x+x2)/2+r(-6,6),(y+y2)/2+r(-6,6)],[x2,y2]])+den(x2,y2,a-.45,L*.6,dep+1)+den(x2,y2,a+.45,L*.6,dep+1)};
+ [[2.4,60],[3.3,55],[4.1,60],[5.0,55],[1.6,50]].forEach(([a,L])=>{d+=den(150+Math.cos(a)*44,150+Math.sin(a)*44,a,L,0)});
+ d+=pa('M196 140Q212 150 196 160Z','lt');d+=ln(210,150,250,150);
+ for(let k=0;k<4;k++){const x=255+k*55;d+=rc(x,140,46,20,'lt',8)+ln(x,150,x+46,150);if(k===1)d+=nu(x+23,136,9,3)}
+ d+=ln(475,150,500,150);d+=ci(505,140,5)+ci(505,160,5)+ln(500,150,505,140)+ln(500,150,505,160);
+ l+=lb(152,146,60,30,'nucleolus')+lb(140,148,60,60,'nucleus','end')+lb(128,178,60,280,'Nissl bodies','end')+lb(203,150,200,260,'axon hillock','middle')+lb(70,100,40,140,'dendrites','start')+lb(278,140,300,110,'myelin sheath','middle')+lb(304,150,330,260,'node of Ranvier','middle')+lb(333,136,380,110,'Schwann cell nucleus','start')+lb(505,160,500,200,'terminal boutons','end');
+ return svg(530,290,d,l)}},
+{t:'Peripheral nerve (TS)',c:'Epineurium around the whole nerve, perineurium around each fascicle, endoneurium around each fibre. Myelin appears as rings around the axons.',s:()=>{sd(151);let d='',l='';
+ d+=blob(260,165,150,'th',18,.05,120);
+ [[200,130,55],[320,120,48],[260,220,50],[360,215,32]].forEach(([x,y,R])=>{d+=blob(x,y,R,'th',12,.06)+blob(x,y,R-5,'',12,.06);const n=Math.round(R*R/70);for(let i=0;i<n;i++){const a=r(0,6.28),q=Math.sqrt(r(0,1))*(R-14),xx=x+Math.cos(a)*q,yy=y+Math.sin(a)*q,s2=r(3,6);d+=ci(xx,yy,s2)+ci(xx,yy,s2*.45,'dk')}});
+ d+=ci(140,230,12)+ci(140,230,6,'rd')+ci(390,85,18)+ci(150,85,20)+ci(170,60,16);
+ l+=lb(260,45,40,30,'epineurium','start')+lb(255,130,40,70,'perineurium','start')+lb(212,110,500,50,'axon with myelin ring','end')+lb(195,145,500,110,'endoneurium','end')+lb(140,230,40,280,'blood vessel','start')+lb(390,85,500,160,'adipocytes in epineurium','end')+lb(260,220,500,280,'fascicle','end');
+ return svg(530,300,d,l)}},
+{t:'Neuroglia',c:'Astrocyte end-feet on capillaries; oligodendrocyte myelinating several axons; small spiny microglia; ciliated ependyma lining a ventricle.',s:()=>{sd(161);let d='',l='';
+ d+=ci(70,90,14,'')+nu(70,90,7,6);for(let i=0;i<10;i++){const a=i/10*6.28;d+=pl([[70+Math.cos(a)*14,90+Math.sin(a)*14],[70+Math.cos(a+.2)*35,90+Math.sin(a+.2)*35],[70+Math.cos(a)*55,90+Math.sin(a)*55]])}d+=el(130,140,10,30,30,'lt')+ci(118,146,3,'rd');
+ d+=ci(300,90,12)+nu(300,90,7,7);[[380,40],[390,90],[375,140]].forEach(([x,y])=>{d+=pl([[300,90],[340,(90+y)/2],[x,y]])+rc(x,y-7,60,14,'lt',7)+ln(x-5,y,x+70,y)});
+ d+=el(90,250,10,5,20,'')+nu(90,250,7,3,20);for(let i=0;i<6;i++){const a=i/6*6.28;d+=pl([[90,250],[90+Math.cos(a)*22,250+Math.sin(a)*18],[90+Math.cos(a+.3)*32,250+Math.sin(a+.3)*26]])}
+ for(let i=0;i<6;i++){const x=270+i*36;d+=rc(x,230,36,34)+ci(x+18,250,6,'nu');for(let c=0;c<4;c++)d+=ln(x+6+c*8,230,x+5+c*8,218)}
+ l+=T(80,190,'Astrocyte','middle','b')+T(340,190,'Oligodendrocyte','middle','b')+T(90,305,'Microglia','middle','b')+T(380,300,'Ependymal cells','middle','b')+lb(130,140,190,150,'end-foot on capillary')+lb(420,90,460,170,'myelin on 3 axons','end')+lb(300,218,250,205,'cilia face the ventricle (CSF)','end');
+ return svg(520,320,d,l)}}];
+
+// --- skin
+FIG['h-skin']=[
+{t:'Thick skin (palm or sole)',c:'Five epidermal layers above undulating dermal papillae. Thick skin has a stratum lucidum and many sweat glands but no hairs.',s:()=>{sd(171);let d='',l='';
+ const und=x=>200+Math.sin(x/22)*12;const P=[];for(let x=20;x<=400;x+=10)P.push([x,und(x)]);d+=pl(P,'th');
+ for(let x=25;x<400;x+=11)d+=rc(x,und(x)-14,10,13)+ci(x+5,und(x)-7,2.8,'nu');
+ for(let row=0;row<4;row++)for(let x=30+(row%2)*10;x<395;x+=22){const y=und(x)-26-row*15;d+=blob(x,y,10,'',6,.08,7)+ci(x,y,2.6,'nu')}
+ for(let row=0;row<2;row++)for(let x=30+row*8;x<395;x+=28){const y=108-row*7+Math.sin(x/22)*4;d+=el(x,y,13,3)+dots(x-10,y-2,20,4,4,.9,'nu')+nu(x,y,4,1.2)}
+ d+=rc(20,82,380,9,'lt');for(let y=24;y<80;y+=5)d+=wav(20,y,400,y+r(-1,1),1,6,'fi');
+ for(let x=31;x<400;x+=44)d+=pa(`M${x-6} ${und(x)+6}Q${x} ${und(x)+30} ${x+6} ${und(x)+6}`,'rd');
+ d+=el(64,226,8,13,0,'lt')+pl([[58,222],[70,222]])+pl([[58,228],[70,228]]);
+ for(let i=0;i<6;i++)d+=wav(30,260+i*14,400,262+i*14,2.5,3,'co');
+ const sx=300;d+=pl([[sx,40],[sx-8,80],[sx+8,120],[sx-6,160],[sx+6,200],[sx,250],[sx+10,300],[sx,330]],'');for(let i=0;i<6;i++)d+=el(sx+r(-25,25),345+r(-12,12),14,9,r(0,180));
+ d+=ci(150,355,26)+ci(150,355,19)+ci(150,355,12)+ci(150,355,5,'dk');for(let i=0;i<4;i++)d+=ci(230+i*30,380,14);
+ const Z=[[24,80,'stratum corneum'],[82,91,'stratum lucidum'],[96,116,'stratum granulosum'],[118,180,'stratum spinosum'],[182,205,'stratum basale']];
+ Z.forEach(([a,b,n])=>{d+=ln(405,a+1,412,a+1)+ln(412,a+1,412,b-1)+ln(405,b-1,412,b-1);l+=T(418,(a+b)/2+5,n,'start','sm')});
+ l+=lb(42,215,12,250,'dermal papilla','end')+lb(64,226,12,226,'Meissner corpuscle','end')+lb(200,280,418,280,'reticular dermis','start')+lb(304,200,418,240,'sweat duct','start')+lb(300,345,418,340,'eccrine sweat gland','start')+lb(150,355,12,350,'Pacinian corpuscle','end')+lb(262,380,418,385,'hypodermis (fat)','start');
+ return svg(560,410,d,l)}},
+{t:'Thin skin with hair follicle',c:'Thin epidermis without a stratum lucidum; hair follicle with sebaceous gland and arrector pili muscle.',s:()=>{sd(181);let d='',l='';
+ const P=[];for(let x=20;x<=500;x+=10)P.push([x,70+Math.sin(x/30)*4]);d+=pl(P,'th');for(let y=40;y<66;y+=6)d+=wav(20,y,500,y,1,6,'fi');for(let x=25;x<500;x+=10)d+=ci(x,64,2.4,'nu');
+ d+=pa('M235 10L260 10L268 230Q270 262 250 262Q230 262 232 230Z','lt')+pa('M244 0L252 0L256 240','th');
+ d+=pa('M232 236Q222 270 250 278Q280 270 270 236','th')+pa('M242 262Q250 248 260 262Q256 272 248 272Z','rd');
+ d+=blob(190,150,26,'',10,.15,20)+blob(198,175,22,'',10,.15,16)+dots(170,132,48,58,24,1.8,'lt');d+=ln(214,165,234,170);
+ d+=pa('M232 190Q300 140 340 80','mus')+pa('M236 196Q304 146 346 84','mus');
+ for(let i=0;i<5;i++)d+=wav(30,110+i*30,500,112+i*30,2,3,'co');
+ d+=pl([[400,72],[392,110],[408,150],[395,200],[405,240]])+el(400,255,22,12,0,'');
+ l+=lb(250,40,310,30,'hair shaft')+lb(250,267,320,285,'dermal papilla of hair bulb')+lb(190,150,100,150,'sebaceous gland (holocrine)')+lb(300,138,360,110,'arrector pili (smooth muscle)')+lb(405,250,440,215,'sweat gland','start')+lb(100,70,100,20,'thin epidermis','middle');
+ return svg(520,300,d,l)}}];
+
+// --- systemic preview
+FIG['h-sys']=[
+{t:'Muscular artery vs vein (TS)',c:'Artery: thick muscular media, wavy internal elastic lamina, round lumen. Vein: thin wall, thick adventitia, large irregular lumen often with blood.',s:()=>{sd(191);let d='',l='';
+ d+=ci(130,140,95,'')+ci(130,140,78);const IEL=[];for(let i=0;i<=40;i++){const a=i/40*6.28,R=40+Math.sin(i*1.6)*2.5;IEL.push([130+Math.cos(a)*R,140+Math.sin(a)*R])}d+=pa(FG.smooth(IEL,true),'th');
+ for(let i=0;i<40;i++){const a=r(0,6.28),R=r(46,74);d+=el(130+Math.cos(a)*R,140+Math.sin(a)*R,6,1.6,a*57.3+90,'nu')}d+=ci(130,140,36,'lt');
+ d+=ci(60,70,5,'rd')+ci(215,190,4,'rd');
+ d+=pl([[300,90],[360,60],[440,80],[470,140],[430,200],[350,210],[300,170]],'',true)+pl([[315,95],[362,73],[432,90],[456,140],[422,190],[352,197],[313,165]],'',true);
+ for(let i=0;i<14;i++)d+=ci(r(340,430),r(100,180),5,'rd');for(let i=0;i<8;i++)d+=wav(r(290,460),r(50,220),r(290,460),r(50,220),2,1,'co');
+ l+=T(130,265,'Artery','middle','b')+T(385,265,'Vein','middle','b')+lb(130,104,130,20,'endothelium + internal elastic lamina','middle')+lb(80,140,10,170,'tunica media (smooth muscle)','start')+lb(195,90,250,40,'adventitia','start')+lb(390,140,480,25,'blood in lumen','end')+lb(305,140,250,240,'thin media','middle');
+ return svg(520,280,d,l)}},
+{t:'Trachea (TS)',c:'Respiratory epithelium, seromucous glands in the submucosa, C-shaped hyaline cartilage open posteriorly, closed by the trachealis muscle.',s:()=>{sd(201);let d='',l='';const cx=260,cy=165;
+ d+=ci(cx,cy,72,'lt');const E=[];for(let i=0;i<60;i++){const a=i/60*6.28;d+=ln(cx+Math.cos(a)*72,cy+Math.sin(a)*72,cx+Math.cos(a)*66,cy+Math.sin(a)*66,'fi')}
+ d+=ci(cx,cy,82);for(let i=0;i<40;i++){const a=i/40*6.28;d+=ci(cx+Math.cos(a)*77,cy+Math.sin(a)*77,1.8,'nu')}
+ for(let i=0;i<8;i++){const a=i/8*6.28+.4;if(Math.sin(a)>.7)continue;const x=cx+Math.cos(a)*96,y=cy+Math.sin(a)*96;for(let k=0;k<4;k++)d+=ci(x+r(-7,7),y+r(-7,7),5.5,'lt')}
+ const arc=(R)=>{const s=1.95,e=7.47;const P=[];for(let i=0;i<=30;i++){const a=s+(e-s)*i/30;P.push([cx+Math.cos(a)*R,cy+Math.sin(a)*R])}return P};
+ const O=arc(140),I=arc(112);d+=pa(FG.smooth(O.concat(I.reverse()),true),'sh');
+ for(let i=0;i<16;i++){const a=r(2.1,7.3),R=r(117,135);d+=lac(cx+Math.cos(a)*R,cy+Math.sin(a)*R,5,4)}
+ d+=pa(`M${cx-70} ${cy+125}Q${cx} ${cy+150} ${cx+70} ${cy+125}`,'mus')+pa(`M${cx-66} ${cy+115}Q${cx} ${cy+140} ${cx+66} ${cy+115}`,'mus');
+ l+=lb(cx+70,cy-20,480,30,'pseudostratified ciliated epithelium','end')+lb(cx-50,cy-50,40,30,'lamina propria','start')+lb(cx+92,cy+30,490,150,'seromucous glands','end')+lb(cx-120,cy-40,40,120,'hyaline cartilage (C-ring)','start')+lb(cx,cy+138,cx,318,'trachealis muscle (posterior)','middle')+T(cx,cy+5,'lumen','middle','sm');
+ return svg(520,330,d,l)}},
+{t:'Small intestine: villi and crypts',c:'Villi lined by simple columnar epithelium with goblet cells and a striated border, a central lacteal; crypts of Lieberkühn with Paneth cells at the base.',s:()=>{sd(211);let d='',l='';
+ for(let v=0;v<3;v++){const x=80+v*130;d+=pa(`M${x-35} 230L${x-32} 60Q${x} 20 ${x+32} 60L${x+35} 230`,'');for(let y=60;y<225;y+=9){d+=ci(x-26,y,2.3,'nu')+ci(x+26,y,2.3,'nu')}
+  d+=pa(`M${x-22} 230L${x-20} 66Q${x} 38 ${x+20} 66L${x+22} 230`,'');d+=pa(`M${x-4} 225L${x-4} 70Q${x} 64 ${x+4} 70L${x+4} 225`,'lt');d+=el(x-28,120,4,9,0,'lt')+el(x+28,165,4,9,0,'lt');for(let y=62;y<120;y+=6){d+=ln(x-33,y,x-37,y,'fi')}}
+ for(let c=0;c<4;c++){const x=15+c*130;d+=pa(`M${x} 230L${x} 300Q${x+15} 318 ${x+30} 300L${x+30} 230`,'');d+=dots(x+3,296,24,10,8,1.5,'dk')}
+ for(let v=0;v<3;v++)d+=ln(115+v*130,230,145+v*130,230);d+=ln(0,230,15,230)+ln(505,230,520,230);d+=ln(0,322,520,322,'mus')+ln(0,328,520,328,'mus');d+=ci(140,355,14,'lt')+ci(165,360,12,'lt')+ci(150,372,10,'lt');
+ l+=lb(80,140,10,40,'central lacteal','start')+lb(52,120,10,90,'goblet cell','start')+lb(106,100,300,15,'enterocyte (simple columnar)','start')+lb(208,74,420,40,'striated border (microvilli)','start')+lb(30,300,10,345,'crypt with Paneth cells','start')+lb(300,325,380,345,'muscularis mucosae','start')+lb(165,360,230,385,'Brunner glands (duodenal submucosa)','start');
+ return svg(520,395,d,l)}},
+{t:'Renal cortex: renal corpuscle and tubules',c:'Glomerular capillary tuft in Bowman space; parietal layer of simple squamous cells; PCT with brush border; DCT with a cleaner lumen and the macula densa.',s:()=>{sd(221);let d='',l='';
+ d+=blob(200,160,92,'',16,.04)+blob(200,160,84,'',16,.04);for(let i=0;i<14;i++)d+=nu(200+Math.cos(i/14*6.28)*88,160+Math.sin(i/14*6.28)*88,5,1.6,i/14*360+90);
+ for(let i=0;i<22;i++){const a=r(0,6.28),q=Math.sqrt(r(0,1))*55;const x=200+Math.cos(a)*q,y=165+Math.sin(a)*q;d+=ci(x,y,9)+(i%3?'':ci(x,y,3,'rd'))+(i%2?nu(x+7,y,2.4,2.4):'')}
+ d+=pa('M190 70L180 20','th')+pa('M210 70L222 20','th');
+ const tub=(x,y,R,k)=>{let s=blob(x,y,R,'',12,.04);const n=k==='p'?8:10;for(let i=0;i<n;i++){const a=i/n*6.28;s+=pl([[x+Math.cos(a)*R,y+Math.sin(a)*R],[x+Math.cos(a)*(R*.45),y+Math.sin(a)*(R*.45)]],'fi');s+=ci(x+Math.cos(a+.3)*R*.72,y+Math.sin(a+.3)*R*.72,3,'nu')}if(k==='p'){s+=blob(x,y,R*.42,'',10,.3);s+=dots(x-R*.4,y-R*.4,R*.8,R*.8,14,1.1,'dk')}else s+=ci(x,y,R*.48,'lt');return s};
+ d+=tub(390,90,40,'p')+tub(420,200,42,'p')+tub(330,290,34,'d')+tub(80,310,36,'d');
+ d+=pa('M235 245Q262 262 260 290','');for(let i=0;i<5;i++)d+=nu(245+i*4,252+i*6,3,3);
+ l+=lb(200,165,40,30,'glomerulus (capillaries)','start')+lb(140,110,40,70,'Bowman space','start')+lb(115,140,40,110,'parietal layer','start')+lb(200,40,280,20,'afferent / efferent arterioles','start')+lb(390,90,500,40,'PCT: tall cells, brush border','end')+lb(330,290,500,300,'DCT: clearer lumen','end')+lb(252,262,140,310,'macula densa','start');
+ return svg(520,345,d,l)}},
+{t:'Seminiferous tubule (TS)',c:'Germ cells mature from the basement membrane toward the lumen; Sertoli cells span the epithelium; Leydig cells lie in the interstitium.',s:()=>{sd(231);let d='',l='';const cx=230,cy=170;
+ d+=blob(cx,cy,140,'th',18,.03)+blob(cx,cy,146,'',18,.03);for(let i=0;i<14;i++)d+=nu(cx+Math.cos(i/14*6.28)*143,cy+Math.sin(i/14*6.28)*143,6,1.6,i/14*360+90);
+ for(let i=0;i<34;i++){const a=i/34*6.28;d+=ci(cx+Math.cos(a)*128,cy+Math.sin(a)*128,6,'nu')}
+ for(let i=0;i<22;i++){const a=i/22*6.28+.1;const x=cx+Math.cos(a)*100,y=cy+Math.sin(a)*100;d+=ci(x,y,11)+dots(x-7,y-7,14,14,10,1.2,'nu')}
+ for(let i=0;i<30;i++){const a=i/30*6.28;d+=ci(cx+Math.cos(a)*70,cy+Math.sin(a)*70,5,'nu')}
+ for(let i=0;i<16;i++){const a=i/16*6.28;d+=el(cx+Math.cos(a)*50,cy+Math.sin(a)*50,3,1.8,a*57.3,'dk')+pl([[cx+Math.cos(a)*47,cy+Math.sin(a)*47],[cx+Math.cos(a+.2)*30,cy+Math.sin(a+.2)*30],[cx+Math.cos(a)*14,cy+Math.sin(a)*14]],'fi')}
+ for(let i=0;i<4;i++){const a=i/4*6.28+.6;d+=pa(`M${cx+Math.cos(a)*134} ${cy+Math.sin(a)*134}L${cx+Math.cos(a)*60} ${cy+Math.sin(a)*60}`,'fi')+el(cx+Math.cos(a)*118,cy+Math.sin(a)*118,8,5,a*57.3+90,'lt')+ci(cx+Math.cos(a)*118,cy+Math.sin(a)*118,1.6,'nu')}
+ for(let i=0;i<5;i++)d+=blob(450+r(-15,15),60+i*18,9,'',6,.1)+ci(450+r(-12,12),60+i*18,3,'nu');d+=ci(450,190,10)+ci(450,190,4,'rd');
+ l+=lb(cx+128,cy,520,150,'spermatogonia (basal)','start')+lb(cx-95,cy-30,30,40,'primary spermatocytes','start')+lb(cx-70,cy+10,30,250,'spermatids','start')+lb(cx,cy,30,300,'sperm tails in lumen','start')+lb(cx+Math.cos(.6)*118,cy+Math.sin(.6)*118,500,260,'Sertoli cell nucleus','end')+lb(450,80,500,30,'Leydig cells','end')+lb(cx-140,cy+50,40,215,'myoid cells / basement membrane','end');
+ return svg(520,330,d,l)}},
+{t:'Alveolus and the air–blood barrier',c:'Thin type I pneumocytes over capillaries; cuboidal type II cells with lamellar bodies make surfactant; macrophages patrol the alveolus.',s:()=>{sd(241);let d='',l='';
+ d+=pl([[40,60],[140,30],[260,40],[380,30],[480,70],[490,200],[470,300],[330,320],[180,310],[50,290],[30,180]],'',true);d+=pl([[55,72],[142,45],[258,55],[376,45],[465,80],[474,200],[456,288],[328,305],[182,296],[64,278],[46,180]],'',true);
+ [[140,38],[380,37],[480,140],[60,230]].forEach(([x,y])=>{d+=el(x,y,22,8,0,'lt')+ci(x-6,y,3,'rd')+ci(x+8,y,3,'rd')});
+ d+=nu(260,48,10,2.4)+nu(470,250,10,2.4,80);d+=blob(320,295,15,'',8,.1)+nu(320,298,6,4)+ci(312,290,2.6,'lt')+ci(326,288,2.2,'lt');
+ d+=blob(190,200,20,'',10,.2)+nu(186,202,7,4)+dots(176,186,26,26,9,2,'dk');
+ l+=lb(260,48,260,20,'type I pneumocyte','middle')+lb(380,37,470,20,'capillary','end')+lb(320,295,420,345,'type II pneumocyte (surfactant)','middle')+lb(190,200,60,345,'alveolar macrophage ("dust cell")','start')+T(270,180,'alveolar air space','middle','sm')+lb(140,44,40,20,'air–blood barrier','start');
+ return svg(520,355,d,l)}}];
+
+// --- intro: four basic tissues
+FIG['h-intro']=[{t:'The four basic tissues',c:'Quick sketches to recognise each tissue type at low power.',s:()=>{sd(251);let d='',l='';
+ d+=epi(20,0,'ss');d+=ln(270,15,500,15,'fi');for(let i=0;i<6;i++)d+=wav(275,30+i*12,500,32+i*12,3,2,'co');d+=nu(320,60,8,2.5)+nu(420,80,8,2.5)+el(380,48,10,8,0,'')+dots(372,42,16,12,10,1.2,'dk');
+ for(let i=0;i<3;i++){const y=175+i*30;d+=rc(20,y,220,26,'',6);for(let x=24;x<236;x+=5)d+=ln(x,y+2,x,y+24,'fi');d+=nu(80+i*40,y+2,10,2)}
+ d+=blob(380,210,22,'',10,.1)+ci(380,210,8,'lt');for(let i=0;i<5;i++){const a=i/5*6.28;d+=pl([[380+Math.cos(a)*22,210+Math.sin(a)*22],[380+Math.cos(a)*55,210+Math.sin(a)*45]])}d+=ln(402,210,500,210)+rc(430,203,40,14,'lt',7);
+ l+=T(95,140,'Epithelium','middle','b')+T(390,140,'Connective tissue','middle','b')+T(130,280,'Muscle','middle','b')+T(410,280,'Nervous tissue','middle','b');
+ return svg(520,295,d,l)}}];
+})();
+// ===== Embryology pencil sketches =====
+(()=>{const {sd,r,f,smooth,pa,ln,pl,ci,el,rc,blob,wav,nu,dots,T,lb,svg}=FG;
+const chrom=(x,y,a,L,c)=>{const dx=Math.cos(a)*L/2,dy=Math.sin(a)*L/2;return ln(x-dx,y-dy,x+dx,y+dy,c||'mt')};
+const xch=(x,y,L,rot,c)=>chrom(x,y,rot+.35,L,c)+chrom(x,y,rot-.35,L,c);
+const box=(x,y,w,h,c)=>rc(x,y,w,h,c||'',8);
+const arr=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1);return ln(x1,y1,x2,y2,'th')+ln(x2,y2,x2-Math.cos(a-.45)*9,y2-Math.sin(a-.45)*9,'th')+ln(x2,y2,x2-Math.cos(a+.45)*9,y2-Math.sin(a+.45)*9,'th')};
+FIG['e-intro']=[
+{t:'Stages of mitosis',c:'One diploid cell → two identical diploid cells. Chromosomes condense in prophase, line up in metaphase, separate in anaphase, and new nuclei form in telophase.',s:()=>{sd(301);let d='',l='';
+ const N=['Interphase','Prophase','Metaphase','Anaphase','Telophase'];
+ N.forEach((n,i)=>{const x=55+i*105,y=95;
+  if(i<4)d+=blob(x,y,44,'',12,.05);
+  if(i===0){d+=ci(x,y,22,'lt')+ci(x+5,y-4,5,'nu')+dots(x-16,y-14,30,28,20,1,'dk');d+=ci(x+30,y-28,2.5,'dk')}
+  if(i===1){d+=ci(x,y,24,'');for(let k=0;k<4;k++)d+=xch(x-10+k*7,y+r(-10,10),14,r(0,3));d+=ci(x-32,y,2.5,'dk')+ci(x+32,y,2.5,'dk')}
+  if(i===2){for(let k=0;k<4;k++)d+=xch(x,y-18+k*12,10,0);for(let k=-3;k<=3;k++){d+=pl([[x-36,y],[x-6,y+k*7]],'fi')+pl([[x+36,y],[x+6,y+k*7]],'fi')}d+=ci(x-37,y,2.5,'dk')+ci(x+37,y,2.5,'dk')}
+  if(i===3){for(let k=0;k<4;k++){d+=pa(`M${x-12} ${y-16+k*11}l-10 -3`,'mt')+pa(`M${x+12} ${y-16+k*11}l10 -3`,'mt')}for(let k=-2;k<=2;k++)d+=ln(x-36,y,x+36,y+k*4,'fi')}
+  if(i===4){d+=pa(`M${x-40} ${y-35}Q${x-50} ${y} ${x-40} ${y+35}Q${x-5} ${y+45} ${x} ${y+10}Q${x+5} ${y+45} ${x+40} ${y+35}Q${x+50} ${y} ${x+40} ${y-35}Q${x+5} ${y-45} ${x} ${y-10}Q${x-5} ${y-45} ${x-40} ${y-35}Z`);d+=ci(x-22,y,13,'lt')+ci(x+22,y,13,'lt')}
+  l+=T(x,175,n,'middle','b')});
+ l+=lb(160,95,140,215,'chromosomes condense','middle')+lb(268,95,270,240,'metaphase plate','middle')+lb(322,95,375,215,'chromatids pulled apart','middle')+lb(477,95,480,240,'cleavage furrow','middle');
+ return svg(560,250,d,l)}},
+{t:'Meiosis: from one diploid cell to four haploid gametes',c:'Meiosis I separates homologous chromosomes (with crossing over); meiosis II separates sister chromatids. Shown with one pair of homologues (one grey, one purple).',s:()=>{sd(311);let d='',l='';
+ d+=blob(70,110,38,'',10,.05);d+=xch(60,110,24,0)+xch(80,110,24,0,'mt2');
+ d+=arr(112,110,152,110);d+=blob(195,110,38,'',10,.05);d+=xch(185,110,24,0)+xch(205,110,24,0,'mt2');d+=ci(195,100,3,'dk');
+ d+=arr(238,90,282,62)+arr(238,130,282,158);
+ d+=blob(320,60,30,'',10,.05)+xch(320,60,20,0)+blob(320,160,30,'',10,.05)+xch(320,160,20,0,'mt2');
+ d+=arr(354,52,392,36)+arr(354,70,392,86)+arr(354,150,392,134)+arr(354,168,392,184);
+ [[420,30,''],[420,88,''],[420,132,'mt2'],[420,190,'mt2']].forEach(([x,y,c])=>{d+=ci(x,y,20)+chrom(x,y,1.2,16,c||'mt')});
+ l+=T(70,170,'2n (46), DNA copied','middle','sm')+T(195,170,'synapsis, crossing over','middle','sm')+T(270,110,'Meiosis I','middle','b')+T(320,205,'n (23), 2 chromatids','middle','sm')+T(375,110,'Meiosis II','middle','b')+T(470,115,'4 haploid cells','start','b')+T(470,132,'(23 single chromosomes)','start','sm');
+ return svg(560,225,d,l)}}];
+
+FIG['e-gameto']=[
+{t:'Structure of a spermatozoon',c:'Head (nucleus + acrosome), neck, and a tail with middle piece (mitochondria), principal piece and end piece.',s:()=>{sd(321);let d='',l='';
+ d+=el(70,90,34,22)+el(64,90,24,17,0,'nu');d+=pa('M58 70Q100 64 104 90Q100 116 58 110','lt');
+ d+=rc(104,84,18,12);d+=rc(122,80,120,20,'lt',6);for(let x=126;x<240;x+=8)d+=pa(`M${x} 80Q${x+4} 90 ${x} 100`,'fi');
+ d+=pl([[242,90],[330,92],[400,88]],'th')+pl([[400,88],[460,92],[520,89]]);
+ l+=lb(64,98,70,150,'nucleus (23 chromosomes)','middle')+lb(90,72,90,22,'acrosome (hyaluronidase, acrosin)','start')+lb(113,84,150,50,'neck','middle')+lb(200,96,290,150,'middle piece (mitochondria)','middle')+lb(330,92,330,60,'principal piece','middle')+lb(480,91,480,60,'end piece','middle');
+ return svg(540,170,d,l)}},
+{t:'Spermatogenesis vs oogenesis',c:'Both use meiosis. Spermatogenesis gives four sperm and runs continuously from puberty; oogenesis gives one ovum and polar bodies, with two long arrests.',s:()=>{sd(331);let d='',l='';
+ const rowS=[['Spermatogonium (2n)',30],['Primary spermatocyte (2n, 4N)',95],['2 secondary spermatocytes (n)',160],['4 spermatids (n)',225],['4 spermatozoa (spermiogenesis)',290]];
+ const rowO=[['Oogonium (2n), fetal life',30],['Primary oocyte: arrested in prophase I until puberty',95],['Secondary oocyte (n) + 1st polar body; arrested in metaphase II',160],['Ovum + 2nd polar body (only if fertilised)',225],['1 ovum (+ 2–3 polar bodies)',290]];
+ rowS.forEach(([t,y],i)=>{d+=box(15,y,235,40);l+=T(132,y+25,t,'middle');if(i<4)d+=arr(132,y+40,132,y+64)});
+ rowO.forEach(([t,y],i)=>{d+=box(270,y,330,40,'lt');l+=T(435,y+25,t,'middle','sm');if(i<4)d+=arr(435,y+40,435,y+64)});
+ l+=T(132,18,'SPERMATOGENESIS (testis)','middle','b')+T(435,18,'OOGENESIS (ovary)','middle','b')+T(132,350,'mitosis → meiosis I → meiosis II → differentiation','middle','sm');
+ return svg(610,360,d,l)}},
+{t:'Development of the ovarian follicle',c:'Primordial → primary → secondary (antral) → mature Graafian follicle → ovulation → corpus luteum → corpus albicans.',s:()=>{sd(341);let d='',l='';
+ const oo=(x,y,R)=>ci(x,y,R,'lt')+ci(x,y,R*.4,'nu');
+ d+=oo(40,100,10);for(let i=0;i<10;i++){const a=i/10*6.28;d+=el(40+Math.cos(a)*13,100+Math.sin(a)*13,4,1.6,a*57.3+90,'nu')}
+ d+=oo(115,100,13)+ci(115,100,16);for(let i=0;i<12;i++){const a=i/12*6.28;d+=ci(115+Math.cos(a)*20,100+Math.sin(a)*20,3.5)+ci(115+Math.cos(a)*20,100+Math.sin(a)*20,1.6,'nu')}
+ d+=blob(215,100,45,'',12,.05);d+=el(232,95,22,18,0,'lt');d+=oo(192,108,12)+ci(192,108,15);d+=dots(175,62,70,75,70,1.6,'nu');
+ d+=blob(345,100,62,'',14,.04)+blob(345,100,55,'',14,.04);d+=el(355,95,40,32,0,'lt');d+=oo(312,118,12)+ci(312,118,15)+ci(312,118,20);d+=dots(290,45,110,110,60,1.5,'nu');
+ d+=blob(470,100,40,'',12,.1)+dots(440,70,60,60,40,2.6,'ye');d+=blob(470,100,40,'pk',12,.1);
+ l+=T(40,180,'primordial','middle','sm')+T(115,180,'primary','middle','sm')+T(215,180,'secondary','middle','sm')+T(345,180,'Graafian','middle','sm')+T(470,180,'corpus luteum','middle','sm')+lb(232,95,250,25,'antrum')+lb(312,118,260,215,'oocyte with zona pellucida & corona radiata','middle')+lb(400,80,420,25,'theca interna/externa','start');
+ return svg(530,230,d,l)}}];
+
+FIG['e-wk12']=[
+{t:'Cleavage to blastocyst (week 1)',c:'The zygote divides inside the zona pellucida without growing; the morula forms about day 3 and the blastocyst about day 4–5.',s:()=>{sd(351);let d='',l='';
+ const zp=(x)=>ci(x,95,40)+ci(x,95,36);
+ d+=zp(50)+ci(50,95,32,'lt')+ci(42,95,6,'nu')+ci(58,95,6,'nu');
+ d+=zp(150)+ci(137,95,15,'lt')+ci(163,95,15,'lt')+ci(137,95,4,'nu')+ci(163,95,4,'nu');
+ d+=zp(250);[[-12,-12],[12,-12],[-12,12],[12,12]].forEach(([a,b])=>d+=ci(250+a,95+b,13,'lt')+ci(250+a,95+b,3.4,'nu'));
+ d+=zp(350);for(let i=0;i<16;i++){const a=i*2.4,q=Math.sqrt(i/16)*25;d+=ci(350+Math.cos(a)*q,95+Math.sin(a)*q,8,'lt')+ci(350+Math.cos(a)*q,95+Math.sin(a)*q,2,'nu')}
+ d+=ci(470,95,46);for(let i=0;i<22;i++){const a=i/22*6.28;d+=el(470+Math.cos(a)*42,95+Math.sin(a)*42,7,3,a*57.3+90,'lt')+ci(470+Math.cos(a)*42,95+Math.sin(a)*42,1.6,'nu')}
+ for(let i=0;i<8;i++)d+=ci(452+(i%3)*10,72+Math.floor(i/3)*10,6,'pu');
+ l+=T(50,160,'zygote','middle','sm')+T(150,160,'2-cell (day 2)','middle','sm')+T(250,160,'4-cell','middle','sm')+T(350,160,'morula (day 3)','middle','sm')+T(470,160,'blastocyst (day 4–5)','middle','sm');
+ l+=lb(42,95,40,30,'pronuclei','middle')+lb(150,57,150,30,'zona pellucida','middle')+lb(460,80,420,30,'embryoblast','end')+lb(512,95,525,40,'trophoblast','start')+lb(485,110,525,140,'blastocyst cavity','start');
+ return svg(560,175,d,l)}},
+{t:'Implanted blastocyst, about day 12 (week 2)',c:'Bilaminar disc between amniotic cavity and yolk sac; trophoblast lacunae open into maternal sinusoids; extraembryonic mesoderm and coelom surround them.',s:()=>{sd(361);let d='',l='';const cx=270,cy=190;
+ d+=pl([[30,60],[150,70],[270,62],[390,70],[510,60]],'th');d+=dots(40,40,460,12,30,1.4,'nu');
+ d+=blob(cx,cy,150,'',18,.05,120);
+ for(let i=0;i<10;i++){const a=i/10*6.28+.3;d+=el(cx+Math.cos(a)*130,cy+Math.sin(a)*102,13,8,a*57.3,'rd')}
+ d+=dots(cx-140,cy-110,280,220,0);
+ d+=blob(cx,cy,112,'',16,.03,85);
+ d+=blob(cx,cy,104,'pk',16,.03,78);
+ d+=blob(cx,cy+8,96,'lt',14,.03,66);
+ d+=rc(cx-55,cy-6,110,10,'pu')+rc(cx-55,cy+4,110,8,'ye');
+ d+=pa(`M${cx-55} ${cy-6}Q${cx} ${cy-50} ${cx+55} ${cy-6}`,'');
+ d+=pa(`M${cx-55} ${cy+12}Q${cx} ${cy+55} ${cx+55} ${cy+12}`,'');
+ d+=pa(`M${cx-10} ${cy-46}L${cx-14} ${cy-82}M${cx+10} ${cy-46}L${cx+14} ${cy-82}`,'th');
+ l+=lb(cx,cy-30,440,40,'amniotic cavity','start')+lb(cx+30,cy-2,440,140,'epiblast','start')+lb(cx+30,cy+8,440,165,'hypoblast','start')+lb(cx,cy+36,440,230,'yolk sac','start')+lb(cx-80,cy+40,110,250,'chorionic cavity','end')+lb(cx-100,cy+52,110,290,'extraemb. mesoderm','end')+lb(cx+142,cy,440,270,'syncytiotrophoblast','start')+lb(cx+108,cy-40,440,110,'cytotrophoblast','start')+lb(cx-128,cy-45,110,140,'lacunae (maternal blood)','end')+lb(cx-12,cy-75,110,80,'connecting stalk','end')+lb(270,64,440,20,'endometrium','start');
+ return svg(540,330,d,l)}}];
+
+FIG['e-wk3']=[
+{t:'Embryonic disc, dorsal view (week 3)',c:'The primitive streak lies caudally; the notochordal process grows cranially from the primitive node toward the prechordal plate.',s:()=>{sd(371);let d='',l='';
+ d+=pa('M270 30Q380 40 380 150Q370 300 270 330Q170 300 160 150Q160 40 270 30Z','lt');
+ d+=el(270,60,22,10)+el(270,305,16,9);d+=pa('M230 44Q270 30 310 44','th');
+ d+=rc(266,80,8,108,'pu')+ci(270,195,10,'');d+=ci(270,195,3.5,'dk');d+=rc(264,205,12,88,'sh');d+=ln(270,210,270,288,'th');
+ for(let i=0;i<5;i++){d+=pa(`M${230-i*6} ${215+i*16}Q250 ${225+i*16} 262 ${220+i*16}`,'fi')+pa(`M${310+i*6} ${215+i*16}Q290 ${225+i*16} 278 ${220+i*16}`,'fi')}
+ l+=lb(270,60,420,50,'oropharyngeal membrane (prechordal plate)')+lb(270,38,120,30,'cardiogenic area')+lb(270,130,420,120,'notochordal process')+lb(276,195,420,195,'primitive node and pit')+lb(270,250,420,250,'primitive streak and groove')+lb(250,240,120,240,'migrating epiblast cells')+lb(270,305,420,310,'cloacal membrane')+T(270,345,'caudal','middle','sm')+T(270,18,'cranial','middle','sm');
+ return svg(540,355,d,l)}},
+{t:'Gastrulation: section through the primitive streak',c:'Epiblast cells move into the primitive groove; some replace the hypoblast as endoderm, others spread between the layers as mesoderm; those left behind are ectoderm.',s:()=>{sd(381);let d='',l='';
+ d+=pa('M20 60L240 60Q260 80 280 60L500 60L500 90L280 90Q260 112 240 90L20 90Z','pu');
+ for(let x=24;x<500;x+=12)if(x<232||x>288)d+=ci(x+6,75,3,'nu');
+ d+=rc(20,140,480,22,'ye');for(let x=24;x<500;x+=12)d+=ci(x+6,151,3,'nu');
+ for(let i=0;i<16;i++){const x=r(40,480),y=r(100,132);if(Math.abs(x-260)<16)continue;d+=blob(x,y,6,'pk',6,.3)+ci(x,y,1.8,'nu')}
+ d+=arr(248,92,220,120)+arr(272,92,300,120)+arr(255,100,250,138);
+ l+=lb(150,75,150,30,'epiblast → ectoderm','middle')+lb(260,80,330,30,'primitive groove','start')+lb(380,118,520,118,'intraembryonic mesoderm','start')+lb(380,151,520,165,'endoderm (replaces hypoblast)','start')+T(260,195,'amniotic cavity above; yolk sac below','middle','sm');
+ return svg(540,205,d,l)}},
+{t:'Neurulation (transverse sections)',c:'The notochord induces the neural plate, which folds into a groove and then closes as the neural tube; neural crest cells leave the crests of the folds.',s:()=>{sd(391);let d='',l='';
+ const stage=(ox,k)=>{let s='';
+  if(k===0){s+=pa(`M${ox} 60L${ox+60} 60Q${ox+80} 64 ${ox+100} 60L${ox+160} 60`,'')+pa(`M${ox+55} 60L${ox+105} 60L${ox+105} 70L${ox+55} 70Z`,'pu')}
+  if(k===1){s+=pa(`M${ox} 60L${ox+45} 60Q${ox+55} 40 ${ox+62} 55Q${ox+80} 100 ${ox+98} 55Q${ox+105} 40 ${ox+115} 60L${ox+160} 60`,'')+pa(`M${ox+55} 52Q${ox+80} 108 ${ox+105} 52`,'pu');s+=dots(ox+52,40,12,10,6,2,'gr')+dots(ox+98,40,12,10,6,2,'gr')}
+  if(k===2){s+=pl([[ox,58],[ox+80,50],[ox+160,58]]);s+=ci(ox+80,85,20,'pu')+ci(ox+80,85,7,'');s+=dots(ox+50,62,14,14,6,2,'gr')+dots(ox+98,62,14,14,6,2,'gr')}
+  s+=ci(ox+80,130,10,'sh');s+=rc(ox+5,150,150,10,'ye');return s};
+ [0,1,2].forEach(k=>{d+=stage(10+k*180,k)});
+ l+=T(90,190,'neural plate (day 18)','middle','sm')+T(270,190,'neural groove and folds','middle','sm')+T(450,190,'neural tube (from day 22)','middle','sm')+lb(90,130,30,110,'notochord','end')+lb(250,45,250,20,'neural crest','middle')+lb(450,85,530,110,'neural tube','start')+lb(450,52,530,40,'surface ectoderm','start')+lb(90,155,30,150,'endoderm','end');
+ return svg(560,200,d,l)}},
+{t:'Differentiation of the intraembryonic mesoderm (end of week 3)',c:'Paraxial mesoderm forms somites; intermediate mesoderm forms the urogenital system; lateral plate splits around the intraembryonic coelom into somatic and splanchnic layers.',s:()=>{sd(395);let d='',l='';
+ d+=pl([[20,60],[270,50],[520,60]]);d+=ci(270,80,20,'pu')+ci(270,80,7);d+=ci(270,120,9,'sh');d+=pl([[20,160],[270,155],[520,160]]);d+=rc(20,160,500,10,'ye');
+ [[-1],[1]].forEach(([s])=>{const x=270+s*65;d+=blob(x,110,26,'pk',10,.08,22);d+=blob(270+s*112,118,13,'pk',8,.1);d+=pa(`M${270+s*128} 105L${270+s*240} 95`,'')+pa(`M${270+s*128} 130L${270+s*240} 140`,'');d+=pa(`M${270+s*128} 112Q${270+s*185} 104 ${270+s*240} 106L${270+s*240} 129Q${270+s*185} 124 ${270+s*128} 123Z`,'lt')});
+ l+=lb(205,110,60,30,'paraxial mesoderm (somites)','middle')+lb(382,118,470,30,'intermediate mesoderm','middle')+lb(450,100,530,80,'somatic (parietal) layer','start')+lb(450,135,530,160,'splanchnic (visceral) layer','start')+lb(450,117,530,120,'intraembryonic coelom','start')+lb(270,120,270,200,'notochord','middle')+lb(270,80,130,200,'neural tube','middle');
+ return svg(560,210,d,l)}}];
+
+FIG['e-placenta']=[
+{t:'Structure of the placenta (section)',c:'Fetal side: chorionic plate with villi. Maternal side: decidua basalis with spiral arteries. Maternal blood fills the intervillous space; septa divide it into cotyledons.',s:()=>{sd(401);let d='',l='';
+ d+=rc(20,40,500,24,'pu');d+=pa('M250 40L246 0M262 40L266 0M256 40L256 0','th');
+ d+=rc(20,250,500,30,'pk');for(let i=0;i<4;i++)d+=pa(`M${70+i*125} 250Q${85+i*125} 200 ${70+i*125} 150L${84+i*125} 150Q${99+i*125} 200 ${84+i*125} 250Z`,'pk');
+ for(let v=0;v<5;v++){const x=40+v*100;const tree=(x0,y0,a,L,dep)=>{if(dep>3)return'';const x1=x0+Math.sin(a)*L,y1=y0+Math.cos(a)*L;return pl([[x0,y0],[x1,y1]],'th')+ci(x1,y1,3,'lt')+tree(x1,y1,a-.5,L*.65,dep+1)+tree(x1,y1,a+.5,L*.65,dep+1)};d+=tree(x+30,64,0,50,0)}
+ d+=dots(25,70,490,170,60,2.2,'rd');
+ d+=pa('M160 300Q150 280 165 262Q180 250 172 250','rd')+pa('M380 300Q390 280 375 262Q362 250 370 250','bl');
+ l+=lb(256,20,330,15,'umbilical cord','start')+lb(100,52,15,52,'chorionic plate','end')+lb(130,120,15,120,'villi','end')+lb(240,200,15,200,'intervillous space','end')+lb(77,180,530,180,'septum','start')+lb(300,265,530,265,'decidua basalis','start')+lb(165,262,160,320,'spiral artery','middle')+lb(375,262,380,320,'endometrial vein','middle');
+ return svg(540,330,d,l)}},
+{t:'Twin membranes',c:'Dizygotic twins always have two chorions and two amnions. Monozygotic twins share membranes depending on when the embryo splits.',s:()=>{sd(411);let d='',l='';
+ const P=[[100,'Dichorionic diamniotic','DZ, or MZ split days 0–3'],[320,'Monochorionic diamniotic','MZ split days 4–8 (commonest)'],[540,'Monochorionic monoamniotic','MZ split days 8–13']];
+ P.forEach(([x,n,w],i)=>{if(i===0){d+=el(x-38,100,44,58,0,'')+el(x+38,100,44,58,0,'');d+=el(x-38,100,36,50,0,'lt')+el(x+38,100,36,50,0,'lt')}else d+=el(x,100,82,62,0,'');
+  if(i===1){d+=el(x-35,100,38,50,0,'lt')+el(x+35,100,38,50,0,'lt')}if(i===2)d+=el(x,100,72,52,0,'lt');
+  d+=pa(`M${x-30} 115q-12 -6 -8 -20q8 -10 18 -2q4 12 -10 22z`,'pk')+pa(`M${x+26} 115q-12 -6 -8 -20q8 -10 18 -2q4 12 -10 22z`,'pk');
+  l+=T(x,190,n,'middle','b')+T(x,207,w,'middle','sm')});
+ l+=lb(46,47,30,30,'chorion','end')+lb(65,70,150,20,'amnion','start');
+ return svg(640,215,d,l)}}];
+
+FIG['e-terat']=[{t:'Critical periods of human development',c:'Darker bars: periods of high sensitivity to major malformations. Weeks 1–2 are "all or none"; weeks 3–8 are the most sensitive; the brain stays sensitive throughout.',s:()=>{sd(421);let d='',l='';
+ const W=[1,2,3,4,5,6,7,8,16,38],X=i=>130+i*40;W.forEach((w,i)=>{l+=T(X(i)+20,30,w===16?'16':w===38?'38':String(w),'middle','sm')});l+=T(30,30,'Week','start','sm');
+ const O=[['CNS',2,9],['Heart',2,5],['Upper limb',3,6],['Lower limb',3,6],['Eyes',3,9],['Ears',3,9],['Palate',5,8],['External genitalia',6,9]];
+ d+=rc(X(0),40,80,300,'lt');
+ O.forEach(([n,a,b],i)=>{const y=48+i*36;l+=T(122,y+18,n,'end');d+=rc(X(a),y+5,(Math.min(b,7)-a+1)*40,16,'pu');if(b>7)d+=rc(X(8),y+5,80,16,'sh')});
+ l+=T(170,352,'all or none','middle','sm')+T(X(2)+120,352,'embryonic period: major malformations','middle','sm')+T(X(8)+40,370,'fetal: functional, minor','middle','sm');
+ return svg(560,380,d,l)}}];
+
+FIG['e-sys']=[{t:'Aortic (pharyngeal) arch arteries and their derivatives',c:'Arches 1 and 2 largely regress; 3 → carotids; left 4 → arch of aorta, right 4 → right subclavian; 6 → pulmonary arteries and ductus arteriosus. Arch 5 never develops properly.',s:()=>{sd(431);let d='',l='';
+ d+=pa('M270 300L270 250','th');d+=pl([[270,250],[200,230],[190,60]],'th')+pl([[270,250],[340,230],[350,60]],'th');
+ const Y=[70,105,140,175,215];const C=['','','gr','pk','bl'];
+ Y.forEach((y,i)=>{d+=pa(`M${200-(i<2?0:2)} ${y}Q270 ${y-20} ${340} ${y}`,C[i]==='gr'?'mt3':C[i]==='pk'?'mt4':C[i]==='bl'?'mt5':'fi')});
+ Y.forEach((y,i)=>{l+=T(360,y+(i===4?6:0)-4,['1st: maxillary artery (part)','2nd: stapedial, hyoid arteries','3rd: common carotid + proximal internal carotid','4th: left = arch of aorta; right = proximal R subclavian','6th: pulmonary arteries; left distal part = ductus arteriosus'][i],'start','sm')});l+=T(270,320,'aortic sac → truncus arteriosus','middle','sm')+T(160,40,'right dorsal aorta','middle','sm')+T(380,40,'left dorsal aorta','middle','sm');
+ return svg(540,330,d,l)}}];
+})();
+// ===== Biochemistry and physiology sketches =====
+(()=>{const {sd,r,f,smooth,pa,ln,pl,ci,el,rc,blob,wav,nu,dots,T,lb,svg}=FG;
+const arr=(x1,y1,x2,y2,c)=>{const a=Math.atan2(y2-y1,x2-x1);return ln(x1,y1,x2,y2,c||'th')+ln(x2,y2,x2-Math.cos(a-.45)*9,y2-Math.sin(a-.45)*9,'th')+ln(x2,y2,x2-Math.cos(a+.45)*9,y2-Math.sin(a+.45)*9,'th')};
+const box=(x,y,w,h,c)=>rc(x,y,w,h,c||'',8);
+// axes + curves
+const axes=(x0,y0,w,h,xl,yl)=>({d:arr(x0,y0,x0+w,y0)+arr(x0,y0,x0,y0-h),l:T(x0+w,y0+22,xl,'end','sm')+`<text x="${x0-14}" y="${y0-h}" transform="rotate(-90 ${x0-14} ${y0-h})" text-anchor="end" class="sm">${yl}</text>`});
+const curve=(x0,y0,w,h,fn,c,n=40)=>{const P=[];for(let i=0;i<=n;i++){const t=i/n;P.push([x0+t*w,y0-fn(t)*h])}return pl(P,c)};
+// atoms as text
+const A=(x,y,t)=>T(x,y+5,t,'middle','at');
+
+FIG['b-intro']=[
+{t:'Fluid mosaic model of the plasma membrane',c:'A phospholipid bilayer with cholesterol, integral and peripheral proteins; carbohydrate chains on the outer surface form the glycocalyx.',s:()=>{sd(501);let d='',l='';
+ for(let x=30;x<500;x+=14){if(x>150&&x<200||x>320&&x<380)continue;d+=ci(x,80,5.5,'lt')+pl([[x-2,86],[x-3,110]])+pl([[x+2,86],[x+3,110]]);d+=ci(x,190,5.5,'lt')+pl([[x-2,184],[x-3,160]])+pl([[x+2,184],[x+3,160]])}
+ d+=blob(175,135,30,'pu',12,.1,62);d+=blob(350,135,32,'pk',12,.1,62)+rc(342,85,16,100,'lt',6);
+ d+=el(260,200,26,12,0,'gr');d+=pl([[95,102],[97,118],[95,132]],'th')+ci(95,100,3.5,'ye');
+ d+=pl([[170,72],[160,52],[170,40],[160,28]])+ci(160,28,3,'')+ci(170,40,3,'')+ci(160,52,3,'');d+=pl([[44,74],[52,55],[44,40]])+ci(44,40,3,'')+ci(52,55,3,'');
+ l+=lb(30,80,15,80,'polar head','end')+lb(28,98,15,100,'fatty acid tails','end')+lb(175,165,140,250,'integral protein','middle')+lb(350,165,400,250,'channel protein','middle')+lb(260,206,268,250,'peripheral protein','middle')+lb(95,115,30,250,'cholesterol','middle')+lb(165,40,250,25,'glycoprotein (glycocalyx)','start')+lb(48,50,80,15,'glycolipid','start')+T(500,40,'outside (ECF)','end','sm')+T(500,232,'cytoplasm','end','sm');
+ return svg(520,260,d,l)}},
+{t:'Animal (eukaryotic) cell and organelles',c:'A generalised cell. Organelles with two membranes: nucleus and mitochondria. One membrane: ER, Golgi, lysosomes, peroxisomes. No membrane: ribosomes, centrioles.',s:()=>{sd(511);let d='',l='';
+ d+=blob(260,170,210,'',22,.04,140);d+=ci(250,165,55,'pu')+ci(250,165,50)+ci(260,155,14,'nu');
+ for(let i=0;i<4;i++)d+=pa(`M${150+i*8} ${80+i*4}Q${200} ${60+i*10} ${250} ${80+i*6}`,'')+dots(150+i*8,70+i*6,100,6,8,1.6,'dk');
+ for(let i=0;i<4;i++)d+=pa(`M${360} ${110+i*12}Q${390} ${104+i*12} ${420} ${112+i*12}`,'th');d+=ci(428,108,5)+ci(434,160,4);
+ const mito=(x,y,a)=>el(x,y,26,12,a,'pk')+pl([[x-18,y],[x-10,y-8],[x-4,y+8],[x+4,y-8],[x+10,y+8],[x+18,y]].map(([px,py])=>[x+(px-x)*Math.cos(a*Math.PI/180)-(py-y)*Math.sin(a*Math.PI/180),y+(px-x)*Math.sin(a*Math.PI/180)+(py-y)*Math.cos(a*Math.PI/180)]));
+ d+=mito(140,240,20)+mito(360,240,-15)+mito(400,190,70);
+ d+=ci(180,280,9,'dk')+ci(330,90,8,'gr')+pa('M320 270Q340 255 360 285','');d+=rc(300,290,6,18)+rc(306,296,18,6);
+ d+=dots(80,150,90,60,25,1.6,'dk');
+ l+=lb(260,155,260,30,'nucleolus','middle')+lb(220,200,40,320,'nucleus (double membrane)','middle')+lb(200,72,80,30,'rough ER (with ribosomes)','middle')+lb(390,120,470,30,'Golgi apparatus','start')+lb(140,240,40,280,'mitochondrion','end')+lb(180,280,180,330,'lysosome','middle')+lb(330,90,470,70,'peroxisome','start')+lb(306,300,320,330,'centrioles','middle')+lb(110,170,40,140,'free ribosomes','end')+lb(430,108,470,110,'secretory vesicle','start');
+ return svg(520,340,d,l)}}];
+
+FIG['b-acid']=[{t:'Titration curve of a weak acid',c:'The flat middle part is the buffer region (pKa ± 1). At the midpoint [A⁻] = [HA], so pH = pKa (Henderson–Hasselbalch).',s:()=>{sd(521);let d='',l='';const X=70,Y=270,W=400,H=230;const a=axes(X,Y,W,H,'base (OH⁻) added →','pH');d+=a.d;l+=a.l;
+ const fn=t=>{const pk=.47;const v=pk+Math.log10((t+.001)/(1.001-t))*.12;return Math.max(.05,Math.min(.95,v))};d+=curve(X+10,Y,W-30,H,fn,'th',60);
+ d+=rc(X+10+(W-30)*.2,Y-H*.72,(W-30)*.6,H*.5,'sh');d+=ln(X,Y-H*.47,X+10+(W-30)*.5,Y-H*.47,'fi')+ln(X+10+(W-30)*.5,Y-H*.47,X+10+(W-30)*.5,Y,'fi');
+ l+=T(X-6,Y-H*.47+4,'pKa','end','b')+T(X+10+(W-30)*.5,Y+18,'½ neutralised','middle','sm')+T(X+10+(W-30)*.5,Y-H*.72-6,'buffer region (pKa ± 1)','middle','sm')+lb(X+10+(W-30)*.9,Y-H*.82,X+W-20,Y-H*.95,'mostly A⁻','end')+lb(X+30,Y-H*.18,X+100,Y-H*.08,'mostly HA','start');
+ return svg(520,300,d,l)}}];
+
+FIG['b-carb']=[
+{t:'D-glucose: open chain and ring forms',c:'Fischer projection (left): –OH on C-5 to the right makes it D. In the ring (Haworth), the anomeric carbon C-1 –OH points down in α and up in β.',s:()=>{sd(531);let d='',l='';
+ const fx=80;d+=ln(fx,40,fx,215);for(let i=0;i<5;i++){const y=70+i*35;if(i<4)d+=ln(fx-22,y,fx+22,y)}
+ l+=A(fx,30,'CHO')+A(fx-38,70,'H')+A(fx+38,70,'OH')+A(fx-38,105,'HO')+A(fx+38,105,'H')+A(fx-38,140,'H')+A(fx+38,140,'OH')+A(fx-38,175,'H')+A(fx+38,175,'OH')+A(fx,228,'CH₂OH');
+ ['C1','C2','C3','C4','C5','C6'].forEach((c,i)=>{l+=T(fx+70,(i===0?34:i===5?232:70+(i-1)*35)+4,c,'start','sm')});l+=T(fx,262,'Fischer (D-glucose)','middle','b');
+ const ring=(ox,beta)=>{let s='',t='';const P=[[ox,100],[ox+60,85],[ox+100,110],[ox+80,150],[ox+20,150],[ox-20,120]];s+=pl(P.concat([P[0]]),'');s+=ln(ox+20,150,ox+80,150,'th')+ln(ox+80,150,ox+100,110,'th')+ln(ox-20,120,ox+20,150,'th');
+  t+=A(ox+60,78,'O');s+=ln(ox,100,ox,72)+ln(ox-20,120,ox-20,145)+ln(ox+20,150,ox+20,172)+ln(ox+80,150,ox+80,125)+ln(ox+100,110,ox+100,(beta?84:136));t+=A(ox,64,'CH₂OH')+A(ox-20,158,'OH')+A(ox+20,186,'OH')+A(ox+80,118,'OH')+A(ox+100,beta?76:148,'OH');t+=T(ox+118,112,'C1','start','sm');t+=T(ox+40,225,beta?'β-D-glucopyranose':'α-D-glucopyranose','middle','b')+T(ox+40,242,beta?'C1 –OH up':'C1 –OH down','middle','sm');return [s,t]};
+ const [s1,t1]=ring(220,0),[s2,t2]=ring(390,1);d+=s1+s2;l+=t1+t2;
+ return svg(540,270,d,l)}},
+{t:'Storage polysaccharides: amylose, amylopectin, glycogen',c:'Each circle is one glucose. α(1→4) bonds make chains; α(1→6) bonds make branches. Glycogen branches every 8–12 units, amylopectin every 24–30.',s:()=>{sd(541);let d='',l='';
+ for(let i=0;i<16;i++){const x=30+i*28,y=50+Math.sin(i*.7)*6;d+=ci(x,y,9,'lt');if(i)d+=ln(x-19,50+Math.sin((i-1)*.7)*6,x-9,y)}
+ const br=(x0,y0,n,step)=>{let s='';const go=(x,y,len,dep)=>{let prev=null;for(let i=0;i<len;i++){const xx=x+i*20,yy=y;s+=ci(xx,yy,7,'lt');if(i)s+=ln(xx-13,yy,xx-7,yy);if(dep<3&&i%step===step-1){s+=ln(xx,yy+7,xx+6,yy+24);go(xx+6,yy+30,len-i-1,dep+1)}}};go(x0,y0,n,0);return s};
+ d+=br(30,120,10,4)+br(280,120,10,2);
+ l+=T(250,22,'Amylose: unbranched α(1→4) chain (helix)','middle','b')+T(130,240,'Amylopectin: fewer branches','middle','b')+T(380,240,'Glycogen: many branches','middle','b')+lb(296,121,350,100,'α(1→6) branch point','start')+lb(58,50,70,85,'α(1→4) bond','start');
+ return svg(520,255,d,l)}}];
+
+FIG['b-lipid']=[
+{t:'Triacylglycerol, phospholipid and membrane structures',c:'Triacylglycerol: glycerol + 3 fatty acids (neutral fat). Phospholipid: glycerol + 2 fatty acids + phosphate + base, giving a polar head and two non-polar tails, so it forms bilayers and micelles.',s:()=>{sd(551);let d='',l='';
+ d+=rc(30,40,40,90,'ye');for(let i=0;i<3;i++){const y=55+i*30;d+=ln(70,y,90,y);d+=pl([[90,y],[110,y-6],[130,y],[150,y-6],[170,y],[190,y-6],[210,y]])}
+ d+=pl([[130,115],[150,109],[170,115],[180,100],[200,108],[215,102]],'');
+ d+=ci(300,55,16,'pk')+rc(286,75,28,20,'ye');d+=pl([[292,95],[290,120],[294,145],[290,170]])+pl([[308,95],[312,120],[306,140],[316,160],[312,175]]);
+ for(let i=0;i<8;i++){const x=370+i*18;d+=ci(x,40,6,'pk')+ln(x-2,46,x-2,72)+ln(x+2,46,x+2,72)+ci(x,150,6,'pk')+ln(x-2,144,x-2,118)+ln(x+2,144,x+2,118)}
+ const mx=460,my=250;for(let i=0;i<14;i++){const a=i/14*6.28;d+=ci(mx+Math.cos(a)*40,my+Math.sin(a)*40,6,'pk')+ln(mx+Math.cos(a)*34,my+Math.sin(a)*34,mx+Math.cos(a)*12,my+Math.sin(a)*12)}
+ l+=T(50,90,'glycerol','middle','sm')+T(120,185,'Triacylglycerol','middle','b')+lb(150,60,120,22,'saturated fatty acid (straight)','middle')+lb(178,108,175,150,'cis double bond = kink','middle')+lb(300,48,330,18,'polar head (phosphate + choline)','start')+lb(300,140,250,200,'non-polar tails','end')+T(300,225,'Phospholipid','middle','b')+T(433,180,'Bilayer','middle','b')+T(460,315,'Micelle','middle','b')+T(433,100,'water','middle','sm');
+ return svg(520,325,d,l)}}];
+
+FIG['b-prot']=[
+{t:'Amino acid structure and peptide bond formation',c:'The α-carbon carries an amino group, a carboxyl group, H and a side chain (R). Condensation between –COOH and –NH₂ releases water and forms the peptide bond.',s:()=>{sd(561);let d='',l='';
+ const aa=(x,y,R)=>{d+=ln(x-18,y,x-6,y)+ln(x+6,y,x+20,y)+ln(x,y-8,x,y-24)+ln(x,y+8,x,y+24);l+=A(x,y,'C')+A(x-36,y,'H₂N')+A(x+40,y,'COOH')+A(x,y-34,'H')+A(x,y+36,R)};
+ aa(80,90,'R₁');aa(220,90,'R₂');l+=T(150,95,'+','middle','b');
+ d+=arr(270,90,320,90);l+=T(295,78,'– H₂O','middle','sm');
+ const x=360,y=90;d+=ln(x+6,y,x+20,y)+ln(x+60,y,x+74,y)+ln(x,y+8,x,y+24)+ln(x+80,y+8,x+80,y+24)+ln(x+40,y-8,x+40,y-24)+ln(x+43,y-8,x+43,y-24);l+=A(x,y,'C')+A(x-28,y,'H₂N')+A(x+40,y,'C')+A(x+40,y-34,'O')+A(x+60,y,'N')+A(x+60,y+20,'H')+A(x+80,y,'C')+A(x+118,y,'COOH')+A(x,y+36,'R₁')+A(x+80,y+36,'R₂');
+ d+=rc(x+28,y-12,44,24,'sh');
+ l+=lb(x+50,y-12,x+50,30,'peptide bond (–CO–NH–)','middle')+lb(80,90,80,170,'α-carbon','middle')+T(150,190,'L-amino acids, zwitterions at pH 7 (–NH₃⁺ / –COO⁻)','middle','sm');
+ return svg(530,200,d,l)}},
+{t:'Four levels of protein structure',c:'Primary: sequence. Secondary: α-helix and β-sheet (backbone hydrogen bonds). Tertiary: 3-D fold of one chain. Quaternary: several chains (e.g. haemoglobin α₂β₂).',s:()=>{sd(571);let d='',l='';
+ for(let i=0;i<7;i++)d+=ci(25+i*18,90,8,i%2?'lt':'pk');
+ const H=[];for(let i=0;i<=60;i++){const t=i/60;H.push([150+t*90,90+Math.sin(t*6.28*4)*16])}d+=pl(H,'th');
+ for(let i=0;i<3;i++){d+=pa(`M150 ${130+i*14}L230 ${130+i*14}l-6 -5m6 5l-6 5`,'')}
+ const P=[];for(let i=0;i<14;i++){const a=i*1.3,q=20+r(0,22);P.push([320+Math.cos(a)*q,90+Math.sin(a)*q])}d+=pl(P,'th');
+ d+=blob(440,70,22,'pu',10,.15)+blob(484,70,22,'pk',10,.15)+blob(440,114,22,'pk',10,.15)+blob(484,114,22,'pu',10,.15);for(const [x,y] of[[440,70],[484,70],[440,114],[484,114]])d+=ci(x,y,5,'rd');
+ l+=T(80,160,'Primary','middle','b')+T(195,185,'Secondary','middle','b')+T(320,160,'Tertiary','middle','b')+T(462,160,'Quaternary','middle','b')+T(195,60,'α-helix','middle','sm')+T(195,124,'β-sheet','middle','sm')+T(80,72,'…Gly-Ala-Val…','middle','sm')+T(462,32,'haemoglobin','middle','sm');
+ return svg(530,195,d,l)}}];
+
+FIG['b-hb']=[
+{t:'Haemoglobin: structure and oxygen binding',c:'Tetramer of two α (141 aa) and two β (146 aa) chains, each with a haem (Fe²⁺). Cooperativity makes the HbA curve sigmoid; HbF and myoglobin bind O₂ more tightly (curves to the left).',s:()=>{sd(581);let d='',l='';
+ d+=blob(70,70,30,'pu',10,.12)+blob(130,70,30,'pk',10,.12)+blob(70,130,30,'pk',10,.12)+blob(130,130,30,'pu',10,.12);for(const [x,y] of[[70,70],[130,70],[70,130],[130,130]])d+=rc(x-7,y-4,14,8,'rd',2)+ci(x,y,2,'dk');
+ l+=T(70,74,'α₁','middle','b')+T(130,74,'β₁','middle','b')+T(70,134,'β₂','middle','b')+T(130,134,'α₂','middle','b')+T(100,185,'HbA = α₂β₂','middle','b')+lb(77,66,40,28,'haem (Fe²⁺)','end');
+ const X=230,Y=220,W=270,H=180;const a=axes(X,Y,W,H,'PO₂ (mmHg) →','% Hb saturation');d+=a.d;l+=a.l;
+ const hill=(p50,n)=>t=>{const p=t*100;return Math.pow(p,n)/(Math.pow(p,n)+Math.pow(p50,n))};
+ d+=curve(X,Y,W,H,hill(27,2.7),'th',60)+curve(X,Y,W,H,hill(19,2.7),'mt5',60)+curve(X,Y,W,H,hill(3,1),'mt4',60)+curve(X,Y,W,H,hill(38,2.7),'mt3',60);
+ l+=T(X+W*.1,Y-H*.98,'myoglobin','start','sm')+T(X+W*.28,Y-H*.75,'HbF','end','sm')+T(X+W*.4,Y-H*.55,'HbA','start','sm')+T(X+W*.52,Y-H*.45,'right shift: ↑CO₂, H⁺, temp, 2,3-BPG','start','sm')+T(X+W*.27,Y+16,'P50 ≈ 27 mmHg','middle','sm');
+ return svg(540,245,d,l)}}];
+
+FIG['b-enz']=[
+{t:'Enzymes lower the activation energy',c:'The enzyme stabilises the transition state, so less energy is needed to start the reaction. ΔG (the overall energy change) is the same with or without the enzyme.',s:()=>{sd(591);let d='',l='';const X=70,Y=250,W=420,H=210;const a=axes(X,Y,W,H,'progress of reaction →','free energy');d+=a.d;l+=a.l;
+ const g=(h)=>t=>.55*(1-t)+.25*t+h*Math.exp(-Math.pow((t-.5)/.16,2));d+=curve(X+10,Y,W-30,H,g(.38),'th',60)+curve(X+10,Y,W-30,H,g(.17),'mt5',60);
+ d+=ln(X+10,Y-H*.55,X+120,Y-H*.55,'fi')+ln(X+300,Y-H*.25,X+W-20,Y-H*.25,'fi');
+ l+=T(X+20,Y-H*.55-8,'substrate','start','sm')+T(X+W-25,Y-H*.25-8,'product','end','sm')+T(X+W/2,Y-H*.93-6,'without enzyme','middle','sm')+T(X+W/2+70,Y-H*.66,'with enzyme','start','sm')+T(X+W-25,Y-H*.4,'ΔG (unchanged)','end','sm')+T(X+120,Y-H*.78,'Ea','middle','b');
+ d+=arr(X+W-110,Y-H*.55,X+W-110,Y-H*.27);
+ return svg(520,280,d,l)}},
+{t:'Michaelis–Menten and Lineweaver–Burk plots',c:'Left: velocity rises to Vmax; Km is the [S] at ½Vmax. Right: double-reciprocal plot. Competitive inhibitors meet on the y-axis (Vmax same); non-competitive inhibitors meet on the x-axis (Km same).',s:()=>{sd(601);let d='',l='';
+ let X=50,Y=220,W=200,H=170;let a=axes(X,Y,W,H,'[S]','velocity');d+=a.d;l+=a.l;d+=curve(X,Y,W,H*.9,t=>t*4/(.25*4+t*4)*1.25>1?1:(t/(.25+t))*1.25,'th',50);
+ d+=ln(X,Y-H*.9,X+W,Y-H*.9,'fi')+ln(X,Y-H*.45,X+W*.25,Y-H*.45,'fi')+ln(X+W*.25,Y-H*.45,X+W*.25,Y,'fi');l+=T(X-4,Y-H*.9+4,'Vmax','end','sm')+T(X-4,Y-H*.45+4,'½Vmax','end','sm')+T(X+W*.25,Y+16,'Km','middle','b');
+ X=360;W=160;const ox=X;d+=arr(290,Y,X+W,Y)+arr(ox,Y+10,ox,Y-H);
+ const line=(yi,xi,c)=>{const x1=ox+xi,k=yi/(-xi);let x2=X+W-10;if(k*(x2-x1)>H-8)x2=x1+(H-8)/k;return [pa(`M${x1} ${Y}L${x2} ${Y-k*(x2-x1)}`,c),x2,Y-k*(x2-x1)]};
+ const L0=line(24,-60,'th'),L1=line(24,-30,'mt5'),L2=line(48,-60,'mt4');d+=L0[0]+L1[0]+L2[0];
+ l+=T(X+W,Y+22,'1/[S]','end','sm')+T(ox+6,Y-H+8,'1/v','start','sm')+T(ox-50,Y+18,'−1/Km','middle','sm')+T(ox-6,Y-30,'1/Vmax','end','sm')+T(L2[1]+4,L2[2]+12,'non-competitive','start','sm')+T(L1[1]+4,L1[2]+4,'competitive','start','sm')+T(L0[1]+4,L0[2]+4,'no inhibitor','start','sm');
+ return svg(540,250,d,l)}}];
+
+FIG['b-metab']=[{t:'Fates of pyruvate',c:'Glycolysis makes pyruvate, which has four main fates depending on oxygen, energy needs and the tissue.',s:()=>{sd(611);let d='',l='';
+ d+=box(190,20,140,36,'lt');l+=T(260,43,'Glucose','middle','b');d+=arr(260,56,260,92);l+=T(270,78,'glycolysis (2 ATP, 2 NADH)','start','sm');
+ d+=box(190,92,140,36,'ye');l+=T(260,115,'Pyruvate','middle','b');
+ const F=[[40,200,'Acetyl-CoA → Krebs cycle','pyruvate dehydrogenase (TPP, lipoate, CoA, FAD, NAD⁺)'],[190,260,'Lactate','LDH: anaerobic, red cells, exercise'],[340,200,'Oxaloacetate','pyruvate carboxylase (biotin): gluconeogenesis'],[500,130,'Alanine','ALT (pyridoxal phosphate)']];
+ F.forEach(([x,y,n,e])=>{d+=box(x-20,y,180,34,'pk');l+=T(x+70,y+22,n,'middle','b')+T(x+70,y+50,e,'middle','sm');d+=arr(260,128,x+70,y)});
+ return svg(700,320,d,l)}}];
+
+// ===== Physiology additions =====
+FIG['p-cell']=[{t:'Ways substances cross the cell membrane',c:'Passive: simple diffusion, channels, carriers (facilitated diffusion). Active: pumps use ATP; symporters and antiporters use the Na⁺ gradient.',s:()=>{sd(621);let d='',l='';
+ for(let x=20;x<640;x+=12){d+=ci(x,90,4.5,'lt')+ci(x,150,4.5,'lt')+ln(x,95,x,118,'fi')+ln(x,145,x,122,'fi')}
+ const X=[60,160,260,370,480,590];
+ d+=arr(X[0],60,X[0],180,'');l+=T(X[0],40,'O₂, CO₂','middle','sm');
+ d+=rc(X[1]-20,84,14,72,'pu')+rc(X[1]+6,84,14,72,'pu')+arr(X[1],60,X[1],180,'');l+=T(X[1],40,'ion channel','middle','sm');
+ d+=blob(X[2],120,24,'pk',10,.1,34)+arr(X[2],50,X[2],190,'');l+=T(X[2],22,'carrier (GLUT)','middle','sm');
+ d+=blob(X[3],120,26,'ye',10,.1,34)+arr(X[3]-8,190,X[3]-8,52,'')+arr(X[3]+8,52,X[3]+8,190,'');l+=T(X[3],22,'Na⁺/K⁺ ATPase','middle','sm')+T(X[3]+30,205,'ATP → ADP','start','sm')+T(X[3]-12,60,'3 Na⁺','end','sm')+T(X[3]+14,186,'2 K⁺','start','sm');
+ d+=blob(X[4],120,24,'gr',10,.1,34)+arr(X[4]-7,50,X[4]-7,190,'')+arr(X[4]+7,50,X[4]+7,190,'');l+=T(X[4],40,'symport (Na⁺ + glucose)','middle','sm');
+ d+=blob(X[5],120,24,'gr',10,.1,34)+arr(X[5]-7,50,X[5]-7,190,'')+arr(X[5]+7,190,X[5]+7,50,'');l+=T(X[5],22,'antiport (Na⁺/H⁺)','middle','sm');
+ l+=T(20,30,'ECF','start','sm')+T(20,210,'cytoplasm','start','sm')+T(105,230,'passive (no ATP)','middle','b')+T(480,230,'active (ATP directly or via Na⁺ gradient)','middle','b');
+ return svg(650,240,d,l)}}];
+
+FIG['p-var']=[{t:'Circadian rhythms of body temperature and cortisol',c:'Temperature is lowest in the early morning and highest in late afternoon; cortisol peaks around waking and is lowest near midnight.',s:()=>{sd(631);let d='',l='';const X=60,Y=230,W=440,H=190;const a=axes(X,Y,W,H,'time of day','level');d+=a.d;l+=a.l;
+ ['00','06','12','18'].forEach((t,i)=>{l+=T(X+i*W/4,Y+18,t+':00','middle','sm');d+=ln(X+i*W/4,Y,X+i*W/4,Y+5)});
+ d+=curve(X,Y,W,H,t=>.45-.28*Math.cos((t-.72)*6.28),'mt4',60)+curve(X,Y,W,H,t=>.18+.7*Math.exp(-Math.pow((t-.3)/.09,2))+.12*Math.exp(-Math.pow((t-.55)/.15,2)),'mt5',60);
+ d+=rc(X,Y-H,W*.27,H,'sh');
+ l+=T(X+W*.72,Y-H*.78,'body temperature','middle','sm')+T(X+W*.3,Y-H*.93,'cortisol','middle','sm')+T(X+W*.13,Y-H*.5,'sleep','middle','sm');
+ return svg(530,255,d,l)}}];
+
+FIG['p-rbc']=[{t:'Erythropoiesis',c:'In red marrow: the cell shrinks, haemoglobin accumulates (cytoplasm turns from blue to pink), the nucleus condenses and is expelled at the normoblast stage, and the reticulocyte matures in blood within 1–2 days.',s:()=>{sd(641);let d='',l='';
+ const S=[['Proerythroblast',22,15,'pu'],['Early erythroblast',19,12,'pu'],['Intermediate erythroblast',16,8,'lt'],['Late erythroblast (normoblast)',14,5,'pk'],['Reticulocyte',13,0,'pk'],['Red blood cell',13,-1,'rd']];
+ S.forEach(([n,R,N,c],i)=>{const x=45+i*92,y=80;d+=blob(x,y,R,c,10,.04);if(N>0)d+=ci(x,y,N,'nu');if(i===4)d+=pl([[x-6,y-4],[x,y+2],[x+6,y-3]],'fi')+pl([[x-4,y+6],[x+4,y+4]],'fi');if(i===5)d+=ci(x,y,5,'lt');if(i===3)d+=ci(x+18,y+8,4,'nu');if(i<5)d+=ln(x+R+4,y,x+92-S[i+1][1]-6,y,'th');l+=T(x,128+(i%2)*16,n,'middle','sm')});
+ l+=T(260,175,'about 7 days; driven by erythropoietin; needs iron, B₁₂, folate','middle','sm')+lb(331,88,360,25,'nucleus expelled','middle');
+ return svg(560,185,d,l)}}];
+
+FIG['p-wbc']=[{t:'White blood cells on a blood film (Leishman/Giemsa)',c:'Neutrophil: multilobed nucleus, fine granules. Eosinophil: bilobed nucleus, large red granules. Basophil: dark granules hiding the nucleus. Lymphocyte: round nucleus, thin rim of cytoplasm. Monocyte: largest, kidney-shaped nucleus.',s:()=>{sd(651);let d='',l='';
+ const C=[['Neutrophil','40–75%'],['Eosinophil','1–6%'],['Basophil','<1%'],['Lymphocyte','20–45%'],['Monocyte','2–10%']];
+ C.forEach(([n,p],i)=>{const x=60+i*105,y=80;d+=ci(x,y,i===4?34:i===3?20:28,'pk');
+  if(i===0){d+=dots(x-22,y-22,44,44,30,.8,'pu');d+=pl([[x-16,y-6],[x-8,y-14],[x,y-4],[x+8,y-14],[x+16,y-4]],'mt')}
+  if(i===1){d+=dots(x-22,y-22,44,44,24,2.4,'rd');d+=el(x-10,y,8,11,0,'nu')+el(x+10,y,8,11,0,'nu')}
+  if(i===2){d+=el(x,y,12,10,0,'nu')+dots(x-22,y-22,44,44,40,2.4,'dk')}
+  if(i===3)d+=ci(x,y,16,'nu');
+  if(i===4){d+=pa(`M${x-20} ${y-12}Q${x} ${y-26} ${x+20} ${y-12}Q${x+12} ${y} ${x+20} ${y+12}Q${x} ${y+22} ${x-20} ${y+12}Z`,'nu')}
+  l+=T(x,140,n,'middle','b')+T(x,157,p,'middle','sm')});
+ for(let i=0;i<8;i++)d+=ci(r(20,560),r(185,197),8,'rd');
+ return svg(580,210,d,l)}}];
+
+FIG['p-gi']=[{t:'Layers of the gut wall and the enteric nervous system',c:'Mucosa, submucosa (with Meissner plexus), muscularis externa (inner circular, outer longitudinal, with Auerbach plexus between), and serosa.',s:()=>{sd(661);let d='',l='';const cx=200,cy=170;
+ const Rr=[150,140,128,105,78,58,46];d+=ci(cx,cy,150,'')+ci(cx,cy,140,'pk');d+=ci(cx,cy,128,'pk');d+=ci(cx,cy,105,'lt');d+=ci(cx,cy,78,'');
+ for(let i=0;i<24;i++){const a=i/24*6.28;d+=pl([[cx+Math.cos(a)*78,cy+Math.sin(a)*78],[cx+Math.cos(a+.06)*56,cy+Math.sin(a+.06)*56],[cx+Math.cos(a+.13)*78,cy+Math.sin(a+.13)*78]])}
+ for(let i=0;i<10;i++){const a=i/10*6.28;d+=ci(cx+Math.cos(a)*134,cy+Math.sin(a)*134,3.5,'gr')+ci(cx+Math.cos(a+.3)*92,cy+Math.sin(a+.3)*92,3,'gr')}
+ for(let i=0;i<36;i++){const a=i/36*6.28;d+=el(cx+Math.cos(a)*116,cy+Math.sin(a)*116,5,1.4,a*57.3+90,'nu')}
+ d+=ci(cx+70,cy-160+70,6,'rd');
+ l+=lb(cx+56,cy-10,420,100,'mucosa','start')+lb(cx+92,cy+30,420,140,'submucosa','start')+lb(cx+Math.cos(.3)*92,cy+Math.sin(.3)*92,420,170,'Meissner plexus (secretion)','start')+lb(cx+116,cy+10,420,200,'inner circular muscle','start')+lb(cx+134,cy,420,230,'Auerbach plexus (motility)','start')+lb(cx+137,cy+40,420,260,'outer longitudinal muscle','start')+lb(cx+150,cy+60,420,290,'serosa','start')+T(cx,cy+4,'lumen','middle','sm');
+ return svg(560,330,d,l)}}];
+
+FIG['p-endo']=[{t:'Hypothalamic–pituitary–target axis and feedback',c:'Hypothalamic releasing hormone → anterior pituitary trophic hormone → target gland hormone, which feeds back negatively on both. Example: TRH → TSH → T₃/T₄.',s:()=>{sd(671);let d='',l='';
+ const B=[[200,20,'Hypothalamus','TRH, CRH, GnRH, GHRH'],[200,120,'Anterior pituitary','TSH, ACTH, FSH/LH, GH'],[200,220,'Target gland','thyroid, adrenal cortex, gonads, liver'],[200,320,'Target hormone','T₃/T₄, cortisol, sex steroids, IGF-1']];
+ B.forEach(([x,y,n,e],i)=>{d+=box(x,y,200,56,i===3?'ye':'lt');l+=T(x+100,y+24,n,'middle','b')+T(x+100,y+43,e,'middle','sm');if(i<3)d+=arr(x+100,y+56,x+100,y+98)});
+ d+=pa('M400 345Q480 250 400 148','mt4')+pa('M400 345Q520 200 400 48','mt4');d+=arr(404,152,400,148,'th')+arr(404,52,400,48,'th');
+ l+=T(470,100,'negative feedback','start','b')+T(470,118,'(long loop)','start','sm')+T(190,95,'portal veins','end','sm');
+ return svg(620,390,d,l)}}];
+
+FIG['p-endo2']=[{t:'How glucose triggers insulin release from a β cell',c:'Glucose enters by GLUT2 → ATP rises → ATP-sensitive K⁺ channels close → depolarisation → voltage-gated Ca²⁺ channels open → insulin granules undergo exocytosis.',s:()=>{sd(681);let d='',l='';
+ d+=blob(270,170,170,'',18,.03,120);d+=ci(270,170,30,'nu');for(let i=0;i<14;i++)d+=ci(r(160,400),r(100,250),6,'ye');
+ d+=rc(110,80,14,30,'pk')+rc(420,90,14,30,'pu')+rc(420,220,14,30,'gr');
+ d+=arr(60,95,140,95)+arr(140,140,200,170)+arr(250,130,430,105)+arr(470,105,520,105)+arr(520,235,440,235)+arr(330,240,380,300);
+ l+=T(50,85,'glucose','end','b')+T(110,70,'GLUT2','middle','sm')+T(150,232,'glycolysis → ↑ATP','start','sm')+T(427,78,'K-ATP channel closes','middle','sm')+T(530,110,'K⁺ efflux stops → depolarisation','start','sm')+T(427,270,'voltage-gated Ca²⁺ channel','middle','sm')+T(530,240,'Ca²⁺ in','start','sm')+T(380,318,'insulin exocytosis','middle','b');
+ return svg(700,330,d,l)}}];
+
+FIG['p-female']=[{t:'The menstrual cycle: hormones, ovary and endometrium',c:'FSH drives follicle growth; rising oestradiol triggers the LH surge (day 14); the corpus luteum makes progesterone; falling oestrogen and progesterone cause menstruation.',s:()=>{sd(691);let d='',l='';const X=60,W=440;
+ const day=x=>X+x/28*W;let Y=170,H=140;const a=axes(X,Y,W,H,'','hormone level');d+=a.d;l+=a.l;
+ d+=curve(X,Y,W,H,t=>.18+.7*Math.exp(-Math.pow((t-.48)/.025,2)),'mt5',120)+curve(X,Y,W,H,t=>.25+.12*Math.exp(-Math.pow((t-.1)/.12,2))+.2*Math.exp(-Math.pow((t-.48)/.03,2))-.08*t,'mt3',80)+curve(X,Y,W,H,t=>.12+.5*Math.exp(-Math.pow((t-.44)/.07,2))+.3*Math.exp(-Math.pow((t-.75)/.1,2)),'mt4',80)+curve(X,Y,W,H,t=>.05+.55*Math.exp(-Math.pow((t-.75)/.11,2)),'th',80);
+ l+=T(day(14),Y-H*.9-4,'LH surge','middle','sm')+T(day(3),Y-H*.42,'FSH','middle','sm')+T(day(11),Y-H*.62,'oestradiol','end','sm')+T(day(23),Y-H*.66,'progesterone','start','sm');
+ [0,7,14,21,28].forEach(t=>{l+=T(day(t),Y+16,'day '+t,'middle','sm')});
+ d+=rc(day(0),200,day(14)-day(0),16,'lt')+rc(day(14),200,day(28)-day(14),16,'ye');l+=T(day(7),212,'follicular phase','middle','sm')+T(day(21),212,'luteal phase','middle','sm')+T(X-8,212,'Ovary','end','b');
+ const P=[];for(let t=0;t<=28;t+=.5){const h=Math.max(3,t<5?14-t*2:t<14?4+(t-5)*2:t<26?22+Math.min(6,(t-14)*.8):26-(t-26)*10);P.push([day(t),300-h*2.6])}d+=pl(P.concat([[day(28),300],[day(0),300]]),'pk',true);
+ l+=T(day(2.5),316,'menses','middle','sm')+T(day(9.5),316,'proliferative','middle','sm')+T(day(21),316,'secretory','middle','sm')+T(X-8,280,'Endometrium','end','b');
+ return svg(540,325,d,l)}}];
+
+FIG['p-circ']=[{t:'Starling forces across a capillary',c:'At the arterial end, hydrostatic pressure exceeds oncotic pressure: fluid filters out. At the venous end, oncotic pressure wins: fluid is reabsorbed. The rest returns as lymph.',s:()=>{sd(701);let d='',l='';
+ d+=pa('M40 120L500 120M40 180L500 180','th');d+=dots(60,128,420,44,20,3.5,'rd');
+ d+=arr(120,120,120,70)+arr(150,120,150,70)+arr(380,70,380,118)+arr(410,70,410,118);d+=pa('M450 70Q470 70 492 78','');d+=rc(492,66,34,24,'lt',8);
+ l+=T(135,52,'filtration (net ≈ +10 mmHg)','middle','sm')+T(395,52,'reabsorption (net ≈ −7 mmHg)','middle','sm')+T(40,215,'arterial end: Pc ≈ 35 mmHg, πc ≈ 25 mmHg','start','sm')+T(500,215,'venous end: Pc ≈ 15 mmHg, πc ≈ 25 mmHg','end','sm')+T(270,155,'capillary (flow →)','middle','b')+T(509,105,'lymphatic','middle','sm');
+ return svg(560,230,d,l)}}];
+})();
+
+const FIGC={};
+function diag(){const L=FIG[cur.id]||[];$('pane').innerHTML=`<p class="small">Labelled diagrams drawn like practical-book pencil sketches. Tap a diagram to open it full screen.</p>`+L.map((g,i)=>{const k=cur.id+i;FIGC[k]=FIGC[k]||g.s();return `<figure class="fig"><h3>${g.t}</h3><div class="figw" data-fg="${i}" role="button" tabindex="0" aria-label="Open ${g.t.replace(/"/g,'')} full screen">${FIGC[k]}</div><figcaption>${g.c}</figcaption></figure>`}).join('')}
+function figZoom(i){const g=FIG[cur.id][i];const z=document.createElement('div');z.className='fgz';z.innerHTML=`<button class="x" aria-label="Close">✕</button><button class="zb">Fit to width</button><div class="zt">${g.t}</div>${FIGC[cur.id+i]}`;document.body.appendChild(z);z.querySelector('.x').onclick=()=>z.remove();const sv=z.querySelector('svg'),vb=sv.viewBox.baseVal,big=()=>Math.max(innerWidth,Math.min((innerHeight-70)*vb.width/vb.height,innerWidth*2.2));let fit=false;const set=()=>{sv.style.width=(fit?innerWidth:big())+'px';zb.textContent=fit?'Fill screen':'Fit to width'};const zb=z.querySelector('.zb');zb.onclick=()=>{fit=!fit;set()};set()}
+document.addEventListener('click',e=>{const w=e.target.closest('[data-fg]');if(w&&cur)figZoom(+w.dataset.fg)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const z=document.querySelector('.fgz');if(z)z.remove()}});
 let cur=null,tab='notes';
 function open(id,t){cur=U.find(u=>u.id===id);tab=t||'notes';
  ['home-hero','home-units'].forEach(x=>$(x).style.display='none');$('view').style.display='block';
  $('v-title').textContent=cur.name;
- const T=[['notes','Notes'],['clin','Clinical'],['cards','Flashcards'],['quiz','Quiz'],['mn','Mnemonics']];if(cur.vis)T.push(['vis','Visual']);
+ const T=[['notes','Notes']];if(FIG[cur.id])T.push(['figs','Diagrams']);T.push(['clin','Clinical'],['cards','Flashcards'],['quiz','Quiz'],['mn','Mnemonics']);if(cur.vis)T.push(['vis','Visual']);
  $('tabs').innerHTML=T.map(([k,l])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
  render();scrollTo(0,0)}
 function back(){cur=null;$('view').style.display='none';['home-hero','home-units'].forEach(x=>$(x).style.display='');home();scrollTo(0,0)}
 function render(){[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
- ({notes,clin,cards:flash,quiz,mn:mnem,vis})[tab]()}
+ ({notes,figs:diag,clin,cards:flash,quiz,mn:mnem,vis})[tab]()}
 
 function table(t){return `<div class="scroll"><table class="stack"><thead><tr>${t[0].map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${t[1].map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<td><b>${c}</b></td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function notes(){const rd=S.read[cur.id]||{};
