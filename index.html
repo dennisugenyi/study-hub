@@ -143,6 +143,12 @@ svg .lb .ldd{fill:#6d675f}
 .spot.shown .tgt text:not(.spq){opacity:1;fill:#1d7a46;font-weight:700}
 .spot.shown .spm,.spot.shown .spq{display:none}
 select.sinp{appearance:auto}
+.pvlink{margin-top:22px;font-size:14px;background:transparent;color:var(--mute)}
+.pwk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:150px;align-items:end;margin:8px 0}
+.pwk div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12.5px}
+.pwk span{display:block;width:70%;min-height:2px;background:var(--blue);border-radius:4px 4px 0 0}.pwk span.hit{background:var(--ok)}
+.pwk small{color:var(--mute)}
+.ptab{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px}.ptab th,.ptab td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}.ptab th{font-size:13px;color:var(--mute);font-weight:600}
 </style>
 </head>
 <body>
@@ -224,6 +230,7 @@ button.subj.on{background:#fff;color:#8f0d17}
 <h2>Units</h2>
 <div class="grid" id="unit-grid"></div>
 <p class="small" style="margin-top:18px" id="u-note"></p>
+<button id="pv-open" class="pvlink">Parent view (read-only)</button>
 </div></section>
 
 <style>
@@ -3091,6 +3098,49 @@ $('hs-f').addEventListener('submit',e=>{e.preventDefault();search($('hs-in').val
 function aiOK(){return sample?'':!API?'The AI tools are not switched on yet.':!navigator.onLine?'You are offline. This needs internet.':'Sign in with your PIN (top of the home page) to use the AI tools.'}
 function aiVivaCall(o){return srv('ai',Object.assign({kind:'viva'},o))}
 function aiMarkCall(sj,q,a){return srv('ai',{kind:'mark',subject:sj,question:q.q,points:q.k,answer:a})}
+
+/* ---- Parent view (read-only; phone app only) ---- */
+let ptok=null;try{ptok=localStorage.getItem('sh-ptoken')}catch(e){}
+function setPTok(t){ptok=t;try{t?localStorage.setItem('sh-ptoken',t):localStorage.removeItem('sh-ptoken')}catch(e){}}
+async function psrv(action,body){try{return await srv(action,Object.assign({ptoken:ptok},body||{}))}catch(e){if(e&&e.code==='pauth')setPTok(null);throw e}}
+function parentView(){special('Parent view','parent');
+ if(!API){$('pane').innerHTML='<p>The parent view needs the online service, which is not set up yet.</p>';return}
+ if(ptok)return parentLoad();
+ $('pane').innerHTML=`<p>A read-only summary of Chibututu's progress, for a parent. It cannot change anything in his app.</p>
+ <div class="note"><h3>Enter the parent PIN</h3><p class="small">This is the parent PIN from the Settings tab of the Study Hub Google Sheet, not Chibututu's PIN.</p>
+ <input class="sinp" id="pp-in" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Parent PIN" style="letter-spacing:6px;text-align:center;font-size:22px">
+ <p class="small" id="pp-err" style="color:var(--red);min-height:1.4em"></p><button class="btn" id="pp-go">Open parent view</button></div>`;
+ if(matchMedia('(hover:hover)').matches)$('pp-in').focus()}
+async function parentLogin(){const p=$('pp-in').value.trim(),e=$('pp-err'),b=$('pp-go');if(!/^\d{4,6}$/.test(p)){e.textContent='The PIN is 4 to 6 digits.';return}
+ b.disabled=true;e.textContent='Checking…';try{const j=await srv('plogin',{pin:p});setPTok(j.ptoken);parentLoad()}catch(x){e.textContent=(x&&x.message)||'Could not sign in.';b.disabled=false}}
+async function parentLoad(){$('pane').innerHTML='<p class="small vthink">Loading Chibututu\'s progress…</p>';
+ try{const j=await psrv('peek');let P={};try{P=j.s?JSON.parse(j.s):{}}catch(e){}parentRender(P,j.t)}
+ catch(e){if(!ptok)return parentView();$('pane').innerHTML=`<div class="expl">${esc((e&&e.message)||'Could not load the progress.')}</div><button class="btn" id="pp-ref">Try again</button>`}}
+function parentRender(P,t){const R=P.read||{},C=P.cards||{},Q=P.quiz||{},dc=P.dc||{},tg=P.tgt||30,M=P.miss||{},mocks=(P.mocks||[]).slice(-8).reverse();
+ const day=o=>LAGOS(o),stk=(()=>{let o=(dc[day(0)]||0)>=tg?0:1,n=0;while((dc[day(o)]||0)>=tg){n++;o++}return n})();
+ const wk=[6,5,4,3,2,1,0].map(o=>({d:day(o),n:dc[day(o)]||0})),wkT=wk.reduce((a,x)=>a+x.n,0),mx=Math.max(tg,...wk.map(x=>x.n));
+ const last=t?new Date(t).toLocaleString('en-GB',{timeZone:'Africa/Lagos',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+ const rows=Object.entries(SUBJ).map(([k,s])=>{let nr=0,nn=0,cm=0,ct=0,qs=[],st=0;s.U.forEach(u=>{const r=Object.keys(R[u.id]||{}).filter(i=>i<u.notes.length).length;nr+=r;nn+=u.notes.length;
+  const m=u.cards.filter((_,i)=>(C[u.id+'-'+i]||{}).box>=3).length,seen=u.cards.some((_,i)=>C[u.id+'-'+i]);cm+=m;ct+=u.cards.length;if(Q[u.id]!=null)qs.push(Q[u.id]);if(r||seen||Q[u.id]!=null)st++});
+  const mi=Object.keys(M).filter(x=>s.U.some(u=>x.startsWith(u.id+'#'))).length;
+  return {k,name:s.name,units:s.U.length,st,notes:Math.round(nr/nn*100),cm,ct,q:qs.length?Math.round(qs.reduce((a,b)=>a+b,0)/qs.length):null,mi}});
+ const weak=[];Object.entries(SUBJ).forEach(([k,s])=>s.U.forEach(u=>{const mi=Object.keys(M).filter(x=>x.startsWith(u.id+'#')).length;if((Q[u.id]!=null&&Q[u.id]<60)||mi>=2)weak.push({u,s:s.name,q:Q[u.id],mi})}));
+ weak.sort((a,b)=>(b.mi-a.mi)||((a.q??100)-(b.q??100)));
+ const nMiss=Object.keys(M).length;
+ $('pane').innerHTML=`<p class="small">${last?'Last synced: '+last+' (Lagos time).':'No progress has been synced yet.'} Progress appears here after Chibututu's app syncs while he is signed in and online.</p>
+ <div class="tday" style="margin-top:12px"><div class="tstat"><strong>${stk}</strong><span>day streak</span></div><div class="tstat"><strong>${dc[day(0)]||0}</strong><span>cards today (target ${tg})</span></div><div class="tstat"><strong>${wkT}</strong><span>cards in 7 days</span></div><div class="tstat"><strong>${nMiss}</strong><span>mistakes to redo</span></div></div>
+ <h3 class="mh">Cards reviewed each day</h3><div class="pwk">${wk.map(x=>`<div><span style="height:${Math.round(x.n/mx*100)}%" class="${x.n>=tg?'hit':''}"></span><b>${x.n}</b><small>${new Date(x.d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short'})}</small></div>`).join('')}</div>
+ <p class="small">Green bars met the daily target of ${tg} cards.</p>
+ <h3 class="mh">By subject</h3><div class="scroll"><table class="ptab"><thead><tr><th>Subject</th><th>Units started</th><th>Notes studied</th><th>Cards mastered</th><th>Average best quiz</th><th>Mistakes</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.name}</b></td><td>${r.st} of ${r.units}</td><td>${r.notes}%</td><td>${r.cm} of ${r.ct}</td><td>${r.q==null?'–':r.q+'%'}</td><td>${r.mi}</td></tr>`).join('')}</tbody></table></div>
+ <h3 class="mh">Mock exams</h3>${mocks.length?mocks.map(m=>`<div class="hrow"><span>${m.d} · ${esc(m.sj)}</span><b>${m.p}%</b><span class="small">${m.n} questions</span></div>`).join(''):'<p class="small">No mock exams yet.</p>'}
+ <h3 class="mh">Topics that need work</h3>${weak.length?weak.slice(0,8).map(w=>`<div class="hrow"><span>${w.u.name}<small style="display:block;color:var(--mute)">${w.s}</small></span><span class="small">${w.q!=null?'best quiz '+w.q+'%':''}</span><span class="small">${w.mi?plural(w.mi,'mistake'):''}</span></div>`).join(''):'<p class="small">Nothing flagged yet. Topics appear here when his best quiz score is under 60% or he has two or more mistakes to redo in a unit.</p>'}
+ <div class="row2" style="margin-top:20px"><button class="btn" id="pp-ref">Refresh</button><button id="pp-out">Close the parent view on this device</button></div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='pv-open')return parentView();
+ if(t.id==='pp-go')return parentLogin();
+ if(t.id==='pp-ref')return parentLoad();
+ if(t.id==='pp-out'){const k=ptok;setPTok(null);if(k)srv('plogout',{ptoken:k}).catch(()=>{});return back()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pp-in'){e.preventDefault();parentLogin()}});
 
 setSubj(S.subj||'anat');home();
 

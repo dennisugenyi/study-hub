@@ -1,7 +1,7 @@
 /**
  * Medical Study Hub — backend (Google Apps Script)
- * Handles: PIN sign-in, progress sync between devices, and the two AI tools
- * (mnemonic maker and short-answer marking) through Anthropic's API.
+ * Handles: PIN sign-in, progress sync between devices, a read-only parent view,
+ * and the AI tools (mnemonic maker, short-answer marking, viva) through Anthropic's API.
  * All times use Lagos time.
  */
 
@@ -74,7 +74,8 @@ function resetPin() {
 
 function signOutAll() {
   PropertiesService.getScriptProperties().deleteProperty('TOKENS');
-  say('All devices have been signed out.');
+  PropertiesService.getScriptProperties().deleteProperty('PTOKENS');
+  say('All devices have been signed out (including the parent view).');
 }
 
 function showSpend() {
@@ -94,6 +95,10 @@ function doPost(e) {
     if (a === 'status') return out({ ok: true, pinSet: !!props().getProperty('PIN_HASH') });
     if (a === 'setpin') return out(setPin(req.pin));
     if (a === 'login') return out(login(req.pin));
+    if (a === 'pstatus') return out({ ok: true, set: !!parentHash() });
+    if (a === 'plogin') return out(parentLogin(req.pin));
+    if (a === 'peek') { checkPToken(req.ptoken); return out(loadProgress()); }
+    if (a === 'plogout') { dropPToken(req.ptoken); return out({ ok: true }); }
     checkToken(req.token);
     if (a === 'logout') { dropToken(req.token); return out({ ok: true }); }
     if (a === 'load') return out(loadProgress());
@@ -149,6 +154,58 @@ function newToken() {
 }
 function checkToken(t) { if (!t || tokens().indexOf(t) < 0) fail('auth', 'Please sign in again with your PIN.'); }
 function dropToken(t) { props().setProperty('TOKENS', JSON.stringify(tokens().filter(function (x) { return x !== t; }))); }
+
+/* ---------- Parent view (read-only) ---------- */
+// The parent PIN is typed into the 'Parent PIN' row of the Settings tab. On first use it is
+// stored as a salted hash in hidden storage and the cell is cleared. Parent sign-ins can only
+// read progress (action 'peek'); they cannot save, sign in as the student or use the AI tools.
+
+var PARENT_ROW = 'Parent PIN';
+var PARENT_SAVED = 'Saved securely (hidden). Type a new 4 to 6 digit PIN here to change it.';
+
+function ensureParentRow() {
+  var sh = book().getSheetByName(TAB_SETTINGS);
+  if (!sh) return;
+  var v = sh.getRange(1, 1, sh.getLastRow(), 1).getValues();
+  for (var i = 0; i < v.length; i++) if (String(v[i][0]).trim() === PARENT_ROW) return;
+  sh.appendRow([PARENT_ROW, '', 'Type a 4 to 6 digit PIN here for the read-only parent view in the app. After it is first used it is hidden and this cell is cleared.']);
+  sh.getRange(sh.getLastRow(), 2).setNumberFormat('@');
+}
+
+function parentHash() {
+  ensureParentRow();
+  var pr = props(), cell = String(setting(PARENT_ROW) || '').trim();
+  if (validPin(cell)) {
+    var salt = Utilities.getUuid();
+    pr.setProperties({ PARENT_SALT: salt, PARENT_HASH: hash(salt, cell) });
+    pr.deleteProperty('PTOKENS'); pr.setProperty('PFAILS', '0');
+    setSetting(PARENT_ROW, PARENT_SAVED);
+  }
+  return pr.getProperty('PARENT_HASH') || '';
+}
+
+function parentLogin(pin) {
+  var pr = props();
+  var until = Number(pr.getProperty('PLOCK_UNTIL') || 0);
+  if (until > Date.now()) fail('locked', 'Too many wrong PINs. Try again in ' + Math.ceil((until - Date.now()) / 60000) + ' minutes.');
+  var h = parentHash();
+  if (!h) fail('no_pin', 'No parent PIN has been set yet. Type one into the Parent PIN row of the Settings tab in the Google Sheet.');
+  if (validPin(pin) && hash(pr.getProperty('PARENT_SALT'), pin) === h) {
+    pr.setProperty('PFAILS', '0');
+    var t = 'p' + Utilities.getUuid() + Utilities.getUuid().replace(/-/g, '');
+    var list = ptokens(); list.push(t); while (list.length > 4) list.shift();
+    pr.setProperty('PTOKENS', JSON.stringify(list));
+    return { ok: true, ptoken: t };
+  }
+  var fails = Number(pr.getProperty('PFAILS') || 0) + 1;
+  pr.setProperty('PFAILS', String(fails));
+  if (fails >= 5) { pr.setProperty('PLOCK_UNTIL', String(Date.now() + 15 * 60000)); pr.setProperty('PFAILS', '0'); fail('locked', 'Too many wrong PINs. Try again in 15 minutes.'); }
+  fail('wrong_pin', 'Wrong PIN. ' + (5 - fails) + ' tries left.');
+}
+
+function ptokens() { try { return JSON.parse(props().getProperty('PTOKENS') || '[]'); } catch (e) { return []; } }
+function checkPToken(t) { if (!t || ptokens().indexOf(t) < 0) fail('pauth', 'Please enter the parent PIN again.'); }
+function dropPToken(t) { props().setProperty('PTOKENS', JSON.stringify(ptokens().filter(function (x) { return x !== t; }))); }
 
 /* ---------- Progress sync ---------- */
 
