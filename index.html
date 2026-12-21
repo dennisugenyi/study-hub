@@ -18,6 +18,7 @@
 @font-face{font-family:Literata;font-weight:700;font-display:swap;src:url(literata-latin-700-normal.woff2) format("woff2")}
 </style>
 <script src="config.js"></script>
+<script>window.XPL={}</script><script src="xpl-phys.js"></script><script src="xpl-anat.js"></script><script src="xpl-embr.js"></script><script src="xpl-hist.js"></script><script src="xpl-bioc.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e9ecf2);--mute:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ec,#262c36);--card:light-dark(#f6f7f9,#171c24);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#6fb2ff);--redt:light-dark(#fbe7e8,#3a1519);--bluet:light-dark(#e4eef8,#13283f);--ok:light-dark(#1d7a46,#5fd08f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -247,6 +248,7 @@ button.subj.on{background:#fff;color:#8f0d17}
 .note h3{font-size:20px;margin-bottom:8px}
 .note ul{margin:0 0 12px;padding-left:20px}
 .note li{margin-bottom:6px}
+.xpl{background:var(--bluet);border-left:4px solid var(--blue);border-radius:10px;padding:12px 16px;margin:4px 0 14px}.xpl h4{margin:0 0 6px;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}.xpl p{margin:0 0 8px}.xpl p:last-child{margin:0}
 .note.done{border-color:var(--ok)}
 .done-b.on{background:var(--ok);border-color:var(--ok);color:#fff}
 </style>
@@ -1907,6 +1909,7 @@ const SUBJ={anat:{name:'Anatomy',U:UA,t:'Anatomy, one region at a time',ph:'e.g.
  embr:{name:'Embryology',U:UE,t:'Embryology: how we develop',ph:'e.g. derivatives of the neural crest',note:'Units follow ABUAD ANA 205 General Embryology and blend his lecture slides (introduction and cell division, gametogenesis, ovarian and uterine cycles, weeks 1 to 3, placenta and twins, teratology) with extra notes, clinical cases, questions and mnemonics. The systemic embryology unit is an extra preview built from past ANA 206 papers.'},
  hist:{name:'Histology',U:UH,t:'Histology: tissues under the microscope',ph:'e.g. layers of the epidermis',note:'Units follow ABUAD ANA 203 General Histology and blend his lecture slides (epithelium, connective tissue, cartilage, bone, muscle, neuroglia, skin) with extra notes, clinical cases, questions and mnemonics. Units marked Extra cover histological techniques and a systemic histology preview built from past ANA 204 papers.'},
  bioc:{name:'Biochemistry',U:UB,t:'Biochemistry: the chemistry of life',ph:'e.g. essential amino acids',note:'Units follow ABUAD BCH 201 General Biochemistry and the chemistry of biomolecules course, blending his lecture slides (introduction and the cell, acid–base chemistry and bioenergetics, enzymes, vitamins and minerals, carbohydrates, lipids, amino acids and proteins, haemoglobin) with extra notes, clinical cases, questions and mnemonics. The metabolism unit is an extra preview built from past BCH 204 tests.'}};
+Object.values(SUBJ).forEach(s=>s.U.forEach(u=>{const m=(window.XPL||{})[u.id];if(m)u.notes.forEach(n=>{if(m[n.h])n.x=m[n.h]})}));
 let curS=SUBJ.anat,U=UA;
 function setSubj(id){if(!SUBJ[id])id='anat';curS=SUBJ[id];U=curS.U;
  document.querySelectorAll('[data-s]').forEach(b=>{b.classList.toggle('on',b.dataset.s===id);b.setAttribute('aria-pressed',b.dataset.s===id)});
@@ -2653,7 +2656,7 @@ function render(){[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.d
 
 function table(t){return `<div class="scroll"><table class="stack"><thead><tr>${t[0].map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${t[1].map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<td><b>${c}</b></td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function notes(){const rd=S.read[cur.id]||{};
- $('pane').innerHTML=`<div class="row2 rdbar"><button id="rd-go">${RD?'■ Stop reading':'🔊 Read aloud'}</button><button id="rd-sp">Speed ${rdRate}×</button><span class="small" id="rd-msg">Listen to this unit's notes, section by section.</span></div><div class="jump scroll">${cur.notes.map((n,i)=>`<a href="#" data-j="${i}">${n.h}</a>`).join('')}</div>`+cur.notes.map((n,i)=>`<div class="note ${rd[i]?'done':''}" id="n${i}"><h3>${n.h}</h3>${n.b?`<ul>${n.b.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${n.tb?table(n.tb):''}<button class="done-b ${rd[i]?'on':''}" data-r="${i}">${rd[i]?'Done ✓':'Mark as studied'}</button></div>`).join('')}
+ $('pane').innerHTML=`<div class="row2 rdbar"><button id="rd-go">${RD?'■ Stop reading':'🔊 Read aloud'}</button><button id="rd-sp">Speed ${rdRate}×</button><span class="small" id="rd-msg">Listen to this unit's notes, section by section.</span></div><div class="jump scroll">${cur.notes.map((n,i)=>`<a href="#" data-j="${i}">${n.h}</a>`).join('')}</div>`+cur.notes.map((n,i)=>`<div class="note ${rd[i]?'done':''}" id="n${i}"><h3>${n.h}</h3>${n.b?`<ul>${n.b.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${n.tb?table(n.tb):''}${n.x?`<div class="xpl"><h4>Understand it</h4>${n.x.map(p=>`<p>${p}</p>`).join('')}</div>`:''}<button class="done-b ${rd[i]?'on':''}" data-r="${i}">${rd[i]?'Done ✓':'Mark as studied'}</button></div>`).join('')}
 
 function clin(){$('pane').innerHTML=`<p class="small">How this unit's anatomy shows up on the wards and in exams.</p>`+cur.clin.map(c=>`<div class="note cl"><h3>${c[0]}</h3><dl><dt>What happens</dt><dd>${c[1]}</dd><dt>The anatomy</dt><dd>${c[2]}</dd><dt>Signs and tips</dt><dd>${c[3]}</dd></dl></div>`).join('')}
 
@@ -3003,7 +3006,7 @@ function vivaRender(){if(!VV)return;const v=VV,VL={good:'Good answer',partial:'P
 /* ---- Search ---- */
 let SIX=null,SR=[],srT=null;
 function sIndex(){if(SIX)return SIX;SIX=[];for(const k in SUBJ)SUBJ[k].U.forEach(u=>{
- u.notes.forEach((n,i)=>SIX.push({k:'Notes',u,i,h:plain(n.h),t:plain(n.h+' . '+(n.b||[]).join(' ')+(n.tb?' '+n.tb.flat(2).join(' '):''))}));
+ u.notes.forEach((n,i)=>SIX.push({k:'Notes',u,i,h:plain(n.h),t:plain(n.h+' . '+(n.b||[]).join(' ')+(n.tb?' '+n.tb.flat(2).join(' '):'')+(n.x?' '+n.x.join(' '):''))}));
  u.cards.forEach((c,i)=>SIX.push({k:'Flashcard',u,i,h:plain(c[0]),a:c[1],t:plain(c[0]+' '+c[1])}));
  (u.clin||[]).forEach((c,i)=>SIX.push({k:'Clinical',u,i,h:plain(c[0]),t:plain(c.join(' '))}));
  (u.mn||[]).forEach((m,i)=>SIX.push({k:'Mnemonic',u,i,h:plain(m[1]),t:plain(m[1]+' '+m[2])}));
@@ -3029,7 +3032,7 @@ let RD=null,rdRate=1;
 function rdStop(){RD=null;try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.note.reading').forEach(n=>n.classList.remove('reading'));const b=$('rd-go');if(b)b.textContent='🔊 Read aloud'}
 function rdVoice(){const v=speechSynthesis.getVoices();return v.find(x=>/en[-_]NG/i.test(x.lang))||v.find(x=>/en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
 function rdStart(){if(!('speechSynthesis' in window)){$('rd-msg').textContent='Read-aloud is not available in this browser.';return}
- if(RD){rdStop();return}const q=[];cur.notes.forEach((n,i)=>{q.push({i,t:plain(n.h)});(n.b||[]).forEach(x=>q.push({i,t:plain(x)}));if(n.tb)n.tb[1].forEach(r=>q.push({i,t:r.map((c,j)=>plain(n.tb[0][j]||'')+': '+plain(c)).join('. ')}))});
+ if(RD){rdStop();return}const q=[];cur.notes.forEach((n,i)=>{q.push({i,t:plain(n.h)});(n.b||[]).forEach(x=>q.push({i,t:plain(x)}));if(n.tb)n.tb[1].forEach(r=>q.push({i,t:r.map((c,j)=>plain(n.tb[0][j]||'')+': '+plain(c)).join('. ')}));if(n.x){q.push({i,t:'Understand it.'});n.x.forEach(x=>q.push({i,t:plain(x)}))}});
  const me={q,k:0,ni:-1};RD=me;$('rd-go').textContent='■ Stop reading';
  const next=()=>{if(RD!==me)return;if(me.k>=me.q.length){rdStop();return}const c=me.q[me.k++];
   if(c.i!==me.ni){document.querySelectorAll('.note.reading').forEach(n=>n.classList.remove('reading'));const el=$('n'+c.i);if(el){el.classList.add('reading');el.scrollIntoView({block:'center',behavior:'smooth'})}me.ni=c.i}
