@@ -16,6 +16,18 @@
 @font-face{font-family:Literata;font-weight:400;font-display:swap;src:url(literata-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Literata;font-weight:600;font-display:swap;src:url(literata-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Literata;font-weight:700;font-display:swap;src:url(literata-latin-700-normal.woff2) format("woff2")}
+.askb{margin:6px 0 10px;font-size:14.5px;padding:8px 14px;border-radius:20px;background:var(--bluet);border:1px solid var(--blue);color:inherit}
+.askm{position:fixed;inset:0;z-index:70;background:rgba(10,12,18,.55);display:flex;align-items:flex-end;justify-content:center}
+.askp{background:var(--bg,#fff);color:inherit;width:min(680px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 18px 24px;box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+@media(min-width:700px){.askm{align-items:center}.askp{border-radius:18px}}
+.askh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.askh b{font-size:19px}
+.askx{border-radius:20px;min-width:40px;min-height:40px}
+.askp textarea{width:100%;box-sizing:border-box;margin:10px 0 8px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit}
+.askrow{margin-bottom:10px}.photob{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--line);border-radius:20px;cursor:pointer;background:var(--card)}
+.askthumb{max-height:64px;max-width:96px;border-radius:8px;border:1px solid var(--line)}
+.linkb{background:none;border:none;padding:4px 0;color:var(--blue);text-decoration:underline;font:inherit;cursor:pointer;min-height:0}
+.xpl.mine{border-left-color:var(--ok)}
+#t-ask{border-color:var(--blue)}
 </style>
 <script src="config.js"></script>
 <script>window.XPL={}</script><script src="xpl-phys.js"></script><script src="xpl-anat.js"></script><script src="xpl-embr.js"></script><script src="xpl-hist.js"></script><script src="xpl-bioc.js"></script>
@@ -223,6 +235,7 @@ button.subj.on{background:#fff;color:#8f0d17}
 <button class="tool" id="t-mock"><b>Mock exam</b><span>Timed paper, results by topic</span></button>
 <button class="tool" id="t-spot"><b>Spotter practice</b><span>Name the structure against the clock</span></button>
 <button class="tool" id="t-viva"><b>Viva practice</b><span>An AI examiner questions you</span></button>
+<button class="tool" id="t-ask"><b>Ask a question</b><span>Stuck on Moore or Guyton? Type it or snap a photo</span></button>
 </div>
 <form class="srch" id="hs-f" role="search"><input class="sinp" id="hs-in" type="search" placeholder="Search notes, cards and diagrams in all subjects" aria-label="Search all subjects"><button class="btn" type="submit">Search</button></form>
 </div></section>
@@ -3357,6 +3370,73 @@ function vivaRender(){if(!VV)return;const v=VV,VL={good:'Good answer',partial:'P
  const keep=$('vv-in')?$('vv-in').value:'';$('pane').innerHTML=h;if($('vv-in')&&keep)$('vv-in').value=keep;
  const last=$('pane').lastElementChild;if(v.h.length&&last)last.scrollIntoView({block:'nearest'})}
 
+/* ---- Ask about this / Ask a question (AI explanations, with optional photo) ---- */
+let ASK=null;
+function askPrompt(o){const m=o.mode==='simpler'?'\n\nYour previous explanation was:\n<<<\n'+o.prev+'\n>>>\nThe student still finds it hard. Explain it again more simply, as if to a first-year student, in under 150 words, using an everyday comparison.':
+ o.mode==='example'?'\n\nYour previous explanation was:\n<<<\n'+o.prev+'\n>>>\nNow give one concrete example or analogy (everyday life in Nigeria is welcome) and, if it helps, a short clinical example, in under 180 words.':'';
+ return 'A 200-level (second-year preclinical) MBBS student in Nigeria asks for help understanding something.\nSubject: '+o.subject+'.\nWhere it comes from: '+o.where+'.\n'+
+ (o.context?'Related content from his study app:\n<<<\n'+o.context+'\n>>>\n':'')+(o.photo?'He has attached a photo of a page, paragraph or diagram from his textbook or notes. Read the relevant part of the photo.\n':'')+
+ 'His question:\n<<<\n'+o.question+'\n>>>\n\nExplain clearly in plain English at his level. Start with the core idea in one or two sentences, then explain step by step, using a simple comparison where it helps. End with one short line on why it matters (clinically or for exams) when that is useful. Keep it under 250 words. Use short paragraphs; you may put key terms in **bold**; no headings. Explain in your own words; do not copy long passages from any textbook. If the photo cannot be read or the question is not about his medical studies, say so briefly.'+m}
+const askFmt=t=>String(t||'').trim().split(/\n\s*\n|\n(?=[-•*] )/).map(p=>'<p>'+esc(p.trim()).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^[-•*] /,'• ').replace(/\n/g,'<br>')+'</p>').join('');
+function noteText(n){return plain(n.h+'. '+(n.b||[]).join(' ')+(n.tb?' '+n.tb[1].map(r=>r.join(', ')).join('; '):'')+(n.x?' '+n.x.join(' '):'')).slice(0,3000)}
+function askCtx(kind,i){
+ if(kind==='note'){const n=cur.notes[i];return {title:n.h,unit:cur,key:'n:'+n.h,where:'his app notes, unit "'+cur.name+'", section "'+n.h+'"',context:noteText(n)}}
+ if(kind==='card'){const e=deck[di],c=e.u.cards[e.i];return {title:'Flashcard: '+plain(c[0]).slice(0,60),unit:e.u,key:'c:'+e.i,where:'a flashcard in unit "'+e.u.name+'"',context:'Question: '+plain(c[0])+'\nAnswer: '+plain(c[1])}}
+ if(kind==='quiz'||kind==='mx'){const q=kind==='mx'?MX.qs[i]:qq[qi],u=q.u?uById(q.u):cur;const ans=q.t==='mcq'?(q.o.find(o=>o.ok)||{}).t:q.t==='gap'?q.a.map(a=>a[0]).join(', '):(q.k||[]).join('; ');
+  return {title:'Quiz: '+plain(q.q).slice(0,60),unit:u,key:'q:'+plain(q.q).slice(0,80),where:'a quiz question in unit "'+(u?u.name:'')+'"',context:'Question: '+plain(q.q)+'\nCorrect answer: '+plain(ans)+(q.e?'\nExplanation given: '+plain(q.e):'')}}
+ return {title:'Ask a question',unit:null,key:null,where:'his own question (perhaps from a textbook such as Moore or Guyton)',context:''}}
+function askOpen(kind,i){const c=askCtx(kind,i);ASK=Object.assign(c,{kind,sj:c.unit?sOf(c.unit.id):(S.subj||'anat'),img:null,b64:null,ans:'',q:'',busy:false});askDraw();setTimeout(()=>{const t=$('ask-q');if(t&&matchMedia('(hover:hover)').matches)t.focus()},50)}
+function askClose(){const m=$('askm');if(m)m.remove();ASK=null}
+function askDraw(){let m=$('askm');if(!m){m=document.createElement('div');m.id='askm';m.className='askm';document.body.appendChild(m)}
+ const A=ASK,n=(S.myx||[]).length,why=aiOK();
+ m.innerHTML=`<div class="askp" role="dialog" aria-label="Ask"><div class="askh"><b>${A.kind==='home'?'Ask a question':'Ask about this'}</b><button class="askx" id="ask-x" aria-label="Close">✕</button></div>
+ ${A.kind==='home'?`<div class="qmodes">${Object.entries(SUBJ).map(([k,s])=>`<button data-asks="${k}" class="${k===A.sj?'btn':''}">${s.name}</button>`).join('')}</div><button class="linkb" id="ask-mine">My saved explanations (${n})</button>`:`<p class="small">${esc(A.title)}</p>`}
+ <textarea id="ask-q" rows="4" placeholder="${A.kind==='home'?'What don\'t you understand? Type it, paste a sentence from Moore or Guyton, or add a photo of the page.':'What exactly don\'t you understand here?'}">${esc(A.q)}</textarea>
+ <div class="row2 askrow"><label class="photob">📷 ${A.img?'Change photo':'Add photo'}<input type="file" accept="image/*" id="ask-img" hidden></label>${A.img?`<img class="askthumb" src="${A.img}" alt="Your photo"><button id="ask-rmimg">Remove photo</button>`:''}</div>
+ <button class="btn" id="ask-go" ${A.busy||why?'disabled':''}>${A.busy?'Thinking…':'Explain it'}</button><p class="small" id="ask-msg">${why}</p>
+ <div id="ask-ans">${A.ans?`<div class="xpl"><h4>Explanation</h4>${askFmt(A.ans)}</div><div class="row2"><button data-askm="simpler" ${A.busy?'disabled':''}>Simpler</button><button data-askm="example" ${A.busy?'disabled':''}>Give me an example</button><button class="btn" id="ask-save" ${A.saved?'disabled':''}>${A.saved?'Saved ✓':'Save'}</button></div>${A.rel?`<p class="small">Related in the app: <button class="linkb" data-u="${A.rel.id}" id="ask-rel">${esc(A.rel.name)}</button></p>`:''}`:''}</div>
+ <p class="small">Uses the AI, so it needs internet. Check anything surprising against your notes or textbook.</p></div>`}
+function askImg(file){if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=1568,sc=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ const url=c.toDataURL('image/jpeg',.82);ASK.img=url;ASK.b64=url.split(',')[1];c.toBlob(b=>{ASK.blob=b;askDraw()},'image/jpeg',.82)};im.onerror=()=>{$('ask-msg').textContent='That photo could not be opened. Try another.'};im.src=r.result};r.readAsDataURL(file)}
+async function askGo(mode){const A=ASK;if(!A||A.busy)return;const t=$('ask-q');A.q=t?t.value.trim():A.q;if(!A.q&&!A.img){$('ask-msg').textContent='Type your question or add a photo first.';return}
+ const why=aiOK();if(why){$('ask-msg').textContent=why;return}
+ A.busy=true;askDraw();const subject=SUBJ[A.sj].name;
+ try{const txt=await aiAskCall({subject,where:A.where,context:A.context,question:A.q||'Please explain the attached photo.',mode:mode||'',prev:mode?A.ans:'',b64:mode?null:A.b64,blob:mode?null:A.blob,photo:!mode&&!!A.img});if(ASK!==A)return;
+  A.ans=txt;A.saved=false;if(!mode)A.first=txt;if(A.kind==='home'&&!A.rel){const w=A.q.toLowerCase().split(/\W+/).filter(x=>x.length>3);let best=null,bs=0;sIndex().forEach(e=>{if(e.k!=='Notes'||sOf(e.u.id)!==A.sj)return;const tl=e.t.toLowerCase();const sc=w.filter(x=>tl.includes(x)).length;if(sc>bs){bs=sc;best=e.u}});if(best&&bs>=Math.min(2,w.length))A.rel=best}}
+ catch(e){if(ASK!==A)return;A.busy=false;askDraw();$('ask-msg').textContent=(e&&e.message)||'Could not get an explanation right now. Try again.';return}
+ A.busy=false;askDraw()}
+function askSave(){const A=ASK;if(!A||!A.ans)return;const L=Array.isArray(S.myx)?S.myx:(S.myx=[]);L.unshift({id:Date.now().toString(36),t:Date.now(),sj:A.sj,u:A.unit?A.unit.id:null,k:A.key,q:A.q||'(photo)',a:A.ans,ph:!!A.img});while(L.length>300)L.pop();SIX=null;save();A.saved=true;askDraw();
+ if(A.kind==='note'&&cur&&tab==='notes'){const y=scrollY;render();scrollTo(0,y)}}
+function myxPage(){special('My explanations','myx');const L=S.myx||[];
+ $('pane').innerHTML=L.length?`<p class="small">${plural(L.length,'saved explanation')}, newest first. They sync to your other devices when you are signed in.</p>`+L.map(m=>{const u=m.u?uById(m.u):null;return `<div class="note" id="my-${m.id}"><p class="small">${SUBJ[m.sj]?SUBJ[m.sj].name:''}${u?' · '+u.name:''} · ${new Date(m.t).toLocaleDateString('en-GB',{timeZone:'Africa/Lagos',day:'numeric',month:'short'})}${m.ph?' · from a photo':''}</p><h3>${esc(m.q)}</h3><div class="xpl">${askFmt(m.a)}</div><div class="row2">${u?`<button data-u="${u.id}">Open the unit</button>`:''}<button data-myxdel="${m.id}">Delete</button></div></div>`}).join(''):
+ `<div class="note"><h3>No saved explanations yet</h3><p>Tap <b>Ask about this</b> on a note, flashcard or quiz answer, or use <b>Ask a question</b> on the home page. Save the explanations that help you, and they collect here.</p></div>`}
+function askInject(){const P=$('pane');if(!P||['spot','viva','parent','search','myx'].includes(mode))return;
+ if(cur&&tab==='notes'&&!mode){P.querySelectorAll('.note[id^="n"]').forEach(el=>{if(el.querySelector('.askb'))return;const i=+el.id.slice(1),n=cur.notes[i];if(!n)return;const d=el.querySelector('.done-b');
+  const mine=(S.myx||[]).filter(m=>m.u===cur.id&&m.k==='n:'+n.h);const box=document.createElement('div');
+  box.innerHTML=(mine.length?`<div class="xpl mine"><h4>Your saved explanations</h4>${mine.map(m=>`<p class="small"><b>You asked:</b> ${esc(m.q)}</p>${askFmt(m.a)}`).join('')}</div>`:'')+`<button class="askb" data-ask="note" data-ai="${i}">💬 Ask about this</button>`;
+  while(box.firstChild)el.insertBefore(box.firstChild,d||null)})}
+ const fc=$('fc');if(fc&&flipped&&!P.querySelector('.askb')){const b=document.createElement('button');b.className='askb';b.dataset.ask='card';b.textContent='💬 Ask about this card';P.appendChild(b)}
+ if(!fc&&mode!=='mock'&&mode!=='today'&&(tab==='quiz'||mode==='miss'||qsrc)){if(typeof qq!=='undefined'&&qq&&qi<qq.length&&!P.querySelector('.askb')){const ex=[...P.querySelectorAll('.expl')].filter(e=>!/^Marking guide/.test(e.textContent.trim())).pop();if(ex){const b=document.createElement('button');b.className='askb';b.dataset.ask='quiz';b.textContent='💬 Ask about this question';ex.after(b)}}}
+ if(mode==='mock'&&MX&&MX.done)P.querySelectorAll('.rvw').forEach((r,i)=>{if(r.querySelector('.askb'))return;const b=document.createElement('button');b.className='askb';b.dataset.ask='mx';b.dataset.ai=i;b.textContent='💬 Ask about this question';r.appendChild(b)})}
+new MutationObserver(()=>askInject()).observe($('pane'),{childList:true});
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.ask){e.stopPropagation();return askOpen(t.dataset.ask,+t.dataset.ai||0)}
+ if(t.id==='t-ask')return askOpen('home',0);
+ if(t.id==='ask-x')return askClose();
+ if(t.id==='ask-go')return askGo('');
+ if(t.dataset.askm)return askGo(t.dataset.askm);
+ if(t.id==='ask-save')return askSave();
+ if(t.id==='ask-rmimg'){ASK.img=ASK.b64=ASK.blob=null;return askDraw()}
+ if(t.dataset.asks){ASK.q=$('ask-q').value;ASK.sj=t.dataset.asks;ASK.rel=null;return askDraw()}
+ if(t.id==='ask-mine'){askClose();return myxPage()}
+ if(t.id==='ask-rel'){askClose();return}
+ if(t.dataset.myxdel){S.myx=(S.myx||[]).filter(m=>m.id!==t.dataset.myxdel);SIX=null;save();return myxPage()}},true);
+document.addEventListener('change',e=>{if(e.target.id==='ask-img'){ASK.q=$('ask-q').value;askImg(e.target.files[0])}});
+document.addEventListener('input',e=>{if(e.target.id==='ask-q'&&ASK)ASK.q=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ASK)askClose()});
+
+function aiAskCall(o){return srv('ai',{kind:'explain',subject:o.subject,where:o.where,context:o.context,question:o.question,mode:o.mode,prev:o.prev,image:o.b64||''}).then(j=>j.text)}
+
 /* ---- Search ---- */
 let SIX=null,SR=[],srT=null;
 function sIndex(){if(SIX)return SIX;SIX=[];for(const k in SUBJ)SUBJ[k].U.forEach(u=>{
@@ -3364,18 +3444,20 @@ function sIndex(){if(SIX)return SIX;SIX=[];for(const k in SUBJ)SUBJ[k].U.forEach
  u.cards.forEach((c,i)=>SIX.push({k:'Flashcard',u,i,h:plain(c[0]),a:c[1],t:plain(c[0]+' '+c[1])}));
  (u.clin||[]).forEach((c,i)=>SIX.push({k:'Clinical',u,i,h:plain(c[0]),t:plain(c.join(' '))}));
  (u.mn||[]).forEach((m,i)=>SIX.push({k:'Mnemonic',u,i,h:plain(m[1]),t:plain(m[1]+' '+m[2])}));
- (FIG[u.id]||[]).forEach((g,i)=>SIX.push({k:'Diagram',u,i,h:plain(g.t),t:plain(g.t+' '+g.c)}))});return SIX}
+ (FIG[u.id]||[]).forEach((g,i)=>SIX.push({k:'Diagram',u,i,h:plain(g.t),t:plain(g.t+' '+g.c)}))});
+ (S.myx||[]).forEach(m=>SIX.push({k:'Saved',u:uById(m.u)||{id:'',name:'My explanations'},sj:m.sj,id:m.id,i:0,h:plain(m.q),t:plain(m.q+' '+m.a)}));return SIX}
 function search(q){special('Search all subjects','search');$('pane').innerHTML=`<div class="srch"><input class="sinp" id="sr-in" type="search" placeholder="e.g. portal vein, osteon, Krebs cycle" aria-label="Search all subjects"></div><div id="sr-out"></div>`;
  const i=$('sr-in');i.value=q||'';srun();if(!q||matchMedia('(hover:hover)').matches)i.focus()}
 const rxe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function srun(){const q=$('sr-in').value.trim().toLowerCase(),out=$('sr-out'),w=q.split(/\s+/).filter(x=>x.length>1);
  if(!w.length){out.innerHTML='<p class="small" style="margin-top:12px">Searches the notes, flashcards, clinical cases, mnemonics and diagrams of all five subjects.</p>';return}
- const R={Notes:0,Diagram:1,Clinical:2,Flashcard:3,Mnemonic:4};
+ const R={Notes:0,Diagram:1,Clinical:2,Flashcard:3,Mnemonic:4,Saved:5};
  SR=sIndex().filter(e=>{const t=e.t.toLowerCase();return w.every(x=>t.includes(x))}).map(e=>({e,s:(w.every(x=>e.h.toLowerCase().includes(x))?0:10)+R[e.k]})).sort((a,b)=>a.s-b.s).slice(0,80).map(x=>x.e);
  const hl=s=>{let r=esc(s);w.forEach(x=>{r=r.replace(new RegExp('('+rxe(esc(x))+')','gi'),'<mark>$1</mark>')});return r};
  out.innerHTML=`<p class="small" style="margin:12px 0">${SR.length?SR.length+(SR.length===80?'+':'')+' results':'No results. Try a shorter or different word.'}</p>`+SR.map((e,j)=>{const t=e.t,p=t.toLowerCase().indexOf(w[0]),a=Math.max(0,p-60),sn=(a?'…':'')+t.slice(a,a+170)+(a+170<t.length?'…':'');
-  return `<button class="sres" data-sr="${j}"><small>${e.k} · ${SUBJ[sOf(e.u.id)].name} · ${e.u.name}</small><b>${hl(e.h)}</b><span>${hl(sn)}</span></button>`}).join('')}
+  return `<button class="sres" data-sr="${j}"><small>${e.k==='Saved'?'Saved explanation':e.k} · ${(SUBJ[e.sj]||SUBJ[sOf(e.u.id)]).name} · ${e.u.name}</small><b>${hl(e.h)}</b><span>${hl(sn)}</span></button>`}).join('')}
 function srOpen(j){const e=SR[j];if(!e)return;
+ if(e.k==='Saved'){myxPage();const el=$('my-'+e.id);if(el){el.scrollIntoView({block:'start'});scrollBy(0,-90);el.classList.add('flashhl')}return}
  if(e.k==='Flashcard'){const b=document.querySelector(`[data-sr="${j}"]`);let a=b.querySelector('.ans');if(a){a.remove();return}a=document.createElement('div');a.className='ans';a.innerHTML='<b>Answer:</b> '+e.a;b.append(a);return}
  const tb={Notes:'notes',Clinical:'clin',Mnemonic:'mn',Diagram:'figs'}[e.k];open(e.u.id,tb);
  const el=e.k==='Notes'?$('n'+e.i):e.k==='Diagram'?document.querySelectorAll('#figs .fig')[e.i]:e.k==='Clinical'?document.querySelectorAll('#pane .note')[e.i]:null;

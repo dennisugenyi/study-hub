@@ -351,6 +351,21 @@ function aiRequest(req) {
       'Write exactly 10 new questions: 7 multiple choice (4 options, exactly one correct, plausible distractors), 2 fill-in-the-gap (use ___ for each blank, 1 or 2 blanks) and 1 short answer with 3 to 5 marking points. Every fact must be correct. Give a one or two sentence explanation for each.\n' +
       'Reply with a JSON array only, no other text, using exactly these shapes:\n{"t":"mcq","q":"...","o":["A","B","C","D"],"a":<index of the correct option 0-3>,"e":"..."}\n{"t":"gap","q":"text with ___","a":[["answer","accepted alternative"]],"e":"..."} (one inner list per blank, in order)\n{"t":"sa","q":"...","k":["marking point",...],"e":"..."}';
     maxTok = 4000;
+  } else if (kind === 'explain') {
+    var eq = clip(req.question, 3000).trim(), emode = String(req.mode || ''), eprev = clip(req.prev, 3000);
+    var eimg = String(req.image || '').replace(/^data:image\/[a-z]+;base64,/, '');
+    if (eimg && (eimg.length > 2800000 || !/^[A-Za-z0-9+\/=]+$/.test(eimg))) fail('bad_input', 'That photo is too large or could not be read. Try another.');
+    if (!eq && !eimg) fail('bad_input', 'Type your question or add a photo first.');
+    var ectx = clip(req.context, 3500);
+    prompt = 'A 200-level (second-year preclinical) MBBS student in Nigeria asks for help understanding something.\nSubject: ' + subject + '.\nWhere it comes from: ' + clip(req.where, 200) + '.\n' +
+      (ectx ? 'Related content from his study app:\n<<<\n' + ectx + '\n>>>\n' : '') +
+      (eimg ? 'He has attached a photo of a page, paragraph or diagram from his textbook or notes. Read the relevant part of the photo.\n' : '') +
+      'His question:\n<<<\n' + (eq || 'Please explain the attached photo.') + '\n>>>\n\n' +
+      'Explain clearly in plain English at his level. Start with the core idea in one or two sentences, then explain step by step, using a simple comparison where it helps. End with one short line on why it matters (clinically or for exams) when that is useful. Keep it under 250 words. Use short paragraphs; you may put key terms in **bold**; no headings. Explain in your own words; do not copy long passages from any textbook. If the photo cannot be read, say so briefly.' +
+      (emode === 'simpler' ? '\n\nYour previous explanation was:\n<<<\n' + eprev + '\n>>>\nThe student still finds it hard. Explain it again more simply, as if to a first-year student, in under 150 words, using an everyday comparison.' :
+       emode === 'example' ? '\n\nYour previous explanation was:\n<<<\n' + eprev + '\n>>>\nNow give one concrete example or analogy (everyday life in Nigeria is welcome) and, if it helps, a short clinical example, in under 180 words.' : '');
+    if (eimg) prompt = [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: eimg } }, { type: 'text', text: prompt }];
+    maxTok = 1500;
   } else fail('bad_input', 'Unknown AI tool.');
 
   var res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
@@ -371,10 +386,10 @@ function aiRequest(req) {
   var inT = (j.usage && j.usage.input_tokens) || 0, outT = (j.usage && j.usage.output_tokens) || 0;
   var cost = inT / 1e6 * num(setting('Price per million input tokens (USD)'), 2) + outT / 1e6 * num(setting('Price per million output tokens (USD)'), 10);
   var log = book().getSheetByName(TAB_LOG);
-  if (log) log.appendRow([new Date(), kind === 'mark' ? 'Marking' : kind === 'viva' ? 'Viva' : kind === 'quiz' ? 'Fresh questions' : 'Mnemonic', subject, inT, outT, Math.round(cost * 100000) / 100000]);
+  if (log) log.appendRow([new Date(), kind === 'mark' ? 'Marking' : kind === 'viva' ? 'Viva' : kind === 'quiz' ? 'Fresh questions' : kind === 'explain' ? (eimg ? 'Ask (photo)' : 'Ask') : 'Mnemonic', subject, inT, outT, Math.round(cost * 100000) / 100000]);
 
   if (!text) fail('ai', 'No answer came back (' + (j.stop_reason || 'unknown') + '). Please try again.');
-  if (kind === 'mnemonic' || kind === 'quiz') return { ok: true, text: text };
+  if (kind === 'mnemonic' || kind === 'quiz' || kind === 'explain') return { ok: true, text: text };
   if (kind === 'viva') {
     var vm = text.match(/\{[\s\S]*\}/), vj;
     try { vj = JSON.parse(vm[0]); } catch (e) { fail('ai', 'The examiner reply could not be read. Try again.'); }
